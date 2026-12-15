@@ -298,7 +298,7 @@
                                         <h3 id="phone-item-title" class="font-bold text-sm text-navy-900 mt-1">Petit Colis • Code PIN #4829</h3>
                                     </div>
                                     <div class="text-right">
-                                        <div id="phone-price" class="font-display font-extrabold text-lg text-navy-900">1 000 FCFA</div>
+                                        <div id="phone-price" class="font-display font-extrabold text-lg text-navy-900">500 FCFA</div>
                                         <div id="phone-eta" class="text-xs font-semibold text-emerald-600"><i class="fa-regular fa-clock mr-1"></i>14 min</div>
                                     </div>
                                 </div>
@@ -377,17 +377,17 @@
                             <div class="p-3 rounded-2xl bg-white border border-slate-200/80 text-center">
                                 <i class="fa-solid fa-file-lines text-brand-orange text-lg mb-1"></i>
                                 <div class="font-bold text-xs text-navy-900">Document</div>
-                                <div class="text-[11px] font-bold text-brand-orange mt-0.5">1 000 FCFA</div>
+                                <div class="text-[11px] font-bold text-brand-orange mt-0.5">500 FCFA</div>
                             </div>
                             <div class="p-3 rounded-2xl bg-white border border-slate-200/80 text-center">
                                 <i class="fa-solid fa-box text-brand-orange text-lg mb-1"></i>
                                 <div class="font-bold text-xs text-navy-900">Petit colis</div>
-                                <div class="text-[11px] font-bold text-brand-orange mt-0.5">1 000 FCFA</div>
+                                <div class="text-[11px] font-bold text-brand-orange mt-0.5">500 FCFA</div>
                             </div>
                             <div class="p-3 rounded-2xl bg-white border border-slate-200/80 text-center">
                                 <i class="fa-solid fa-boxes-stacked text-brand-orange text-lg mb-1"></i>
                                 <div class="font-bold text-xs text-navy-900">Moyen colis</div>
-                                <div class="text-[11px] font-bold text-brand-orange mt-0.5">1 500 FCFA</div>
+                                <div class="text-[11px] font-bold text-brand-orange mt-0.5">700 FCFA</div>
                             </div>
                         </div>
 
@@ -402,7 +402,7 @@
                             </li>
                             <li class="flex items-center gap-2.5">
                                 <i class="fa-solid fa-circle-check text-emerald-500"></i>
-                                <span>Tarifs fixes clairs : <strong>1 000 FCFA</strong> (document / petit colis) et <strong>1 500 FCFA</strong> (colis moyen)</span>
+                                <span>Tarifs clairs à Man : <strong>500 FCFA</strong> (document / petit colis) & <strong>700 FCFA</strong> (colis moyen) ; quartiers éloignés : <strong>1 000 F</strong> / <strong>1 500 F</strong></span>
                             </li>
                         </ul>
 
@@ -537,14 +537,24 @@
                             <div class="relative">
                                 <i class="fa-solid fa-flag-checkered absolute left-4 top-1/2 -translate-y-1/2 text-brand-orange"></i>
                                 <select id="sim-destination" onchange="calculateSimulation()" class="w-full bg-navy-900 border border-white/15 rounded-xl py-3.5 pl-11 pr-4 text-sm text-white font-medium focus:outline-none focus:border-brand-orange">
-                                    <option value="libreville" data-lat="7.416" data-lng="-7.546" selected>Man — Quartier Libreville</option>
-                                    <option value="commerce" data-lat="7.411" data-lng="-7.554">Man — Quartier Commerce / Grand Marché</option>
-                                    <option value="gbapleu" data-lat="7.401" data-lng="-7.562">Man — Grand Gbapleu / Petit Gbapleu</option>
-                                    <option value="domoraud" data-lat="7.406" data-lng="-7.543">Man — Quartier Domoraud / Thérèse</option>
-                                    <option value="koko" data-lat="7.419" data-lng="-7.558">Man — Quartier Kôkô / Air France</option>
-                                    <option value="campus" data-lat="7.392" data-lng="-7.535">Man — Université Polytechnique / CAFOP</option>
-                                    <option value="cascades" data-lat="7.428" data-lng="-7.571">Man — Route des Cascades / Camp Sea</option>
-                                    <option value="kassiapleu" data-lat="7.382" data-lng="-7.568">Man — Kassiapleu (2 000 FCFA)</option>
+                                    <option value="libreville" data-zone="standard" data-lat="7.416" data-lng="-7.546" selected>Man — Quartier Libreville</option>
+                                    <option value="commerce" data-zone="standard" data-lat="7.411" data-lng="-7.554">Man — Quartier Commerce / Grand Marché</option>
+                                    <option value="gbapleu" data-zone="standard" data-lat="7.401" data-lng="-7.562">Man — Grand Gbapleu / Petit Gbapleu</option>
+                                    <option value="domoraud" data-zone="standard" data-lat="7.406" data-lng="-7.543">Man — Quartier Domoraud / Thérèse</option>
+                                    <option value="koko" data-zone="standard" data-lat="7.419" data-lng="-7.558">Man — Quartier Kôkô / Air France</option>
+                                    <option value="dioulabougou" data-zone="standard" data-lat="7.413" data-lng="-7.551">Man — Dioulabougou / Lycée Moderne</option>
+                                    <option value="kennedy" data-zone="standard" data-lat="7.415" data-lng="-7.560">Man — Quartier Kennedy / Château</option>
+                                    <option value="quinze_ans" data-zone="standard" data-lat="7.408" data-lng="-7.557">Man — Quartier 15 Ans / Gbepleu</option>
+                                    <option value="belleville" data-zone="standard" data-lat="7.421" data-lng="-7.549">Man — Belleville / Doyagouiné</option>
+                                    <option value="sari" data-zone="standard" data-lat="7.404" data-lng="-7.550">Man — Sari / Quartier Administratif</option>
+                                    <option value="campus" data-zone="standard" data-lat="7.392" data-lng="-7.535">Man — Université Polytechnique / CAFOP</option>
+                                    <option value="cascades" data-zone="standard" data-lat="7.428" data-lng="-7.571">Man — Route des Cascades / Camp Sea</option>
+                                    <option value="kassiapleu" data-zone="remote" data-lat="7.382" data-lng="-7.568">Man — Kassiapleu (Éloigné)</option>
+                                    <option value="route_danane" data-zone="remote" data-lat="7.395" data-lng="-7.582">Man — Sortie Route de Danané / Grand-Zia (Éloigné)</option>
+                                    <option value="route_biankouma" data-zone="remote" data-lat="7.436" data-lng="-7.548">Man — Sortie Route de Biankouma / Odienné / Krikouma (Éloigné)</option>
+                                    <option value="route_facobly" data-zone="remote" data-lat="7.418" data-lng="-7.522">Man — Sortie Route de Facobly / Logoualé / Blapleu (Éloigné)</option>
+                                    <option value="route_duekoue" data-zone="remote" data-lat="7.382" data-lng="-7.528">Man — Sortie Route de Duékoué / Zélé / Aérodrome (Éloigné)</option>
+                                    <option value="dompleu_periph" data-zone="remote" data-lat="7.390" data-lng="-7.568">Man — Dompleu / Bantégouin / Périphérie Sud (Éloigné)</option>
                                 </select>
                             </div>
                         </div>
@@ -555,14 +565,14 @@
                                 4. Catégorie du colis
                             </label>
                             <div class="grid grid-cols-3 gap-2.5">
-                                <button type="button" onclick="selectPackageSize('document', 1000)" data-size="document" class="pkg-btn py-2.5 px-2 rounded-xl border border-white/10 bg-navy-900 text-slate-300 text-xs font-bold text-center transition-all hover:border-white/30">
-                                    Document<br><span class="text-[10px] font-semibold text-brand-orange">1 000 FCFA</span>
+                                <button type="button" onclick="selectPackageSize('document', 500)" data-size="document" class="pkg-btn py-2.5 px-2 rounded-xl border border-white/10 bg-navy-900 text-slate-300 text-xs font-bold text-center transition-all hover:border-white/30">
+                                    Document<br><span class="text-[10px] font-semibold text-brand-orange">500 F / 1 000 F</span>
                                 </button>
-                                <button type="button" onclick="selectPackageSize('petit', 1000)" data-size="petit" class="pkg-btn py-2.5 px-2 rounded-xl border border-brand-orange bg-brand-orange/20 text-white text-xs font-bold text-center transition-all">
-                                    Petit colis<br><span class="text-[10px] font-semibold text-brand-orange">1 000 FCFA</span>
+                                <button type="button" onclick="selectPackageSize('petit', 500)" data-size="petit" class="pkg-btn py-2.5 px-2 rounded-xl border border-brand-orange bg-brand-orange/20 text-white text-xs font-bold text-center transition-all">
+                                    Petit colis<br><span class="text-[10px] font-semibold text-brand-orange">500 F / 1 000 F</span>
                                 </button>
-                                <button type="button" onclick="selectPackageSize('moyen', 1500)" data-size="moyen" class="pkg-btn py-2.5 px-2 rounded-xl border border-white/10 bg-navy-900 text-slate-300 text-xs font-bold text-center transition-all hover:border-white/30">
-                                    Colis moyen<br><span class="text-[10px] font-semibold text-brand-orange">1 500 FCFA</span>
+                                <button type="button" onclick="selectPackageSize('moyen', 700)" data-size="moyen" class="pkg-btn py-2.5 px-2 rounded-xl border border-white/10 bg-navy-900 text-slate-300 text-xs font-bold text-center transition-all hover:border-white/30">
+                                    Colis moyen<br><span class="text-[10px] font-semibold text-brand-orange">700 F / 1 500 F</span>
                                 </button>
                             </div>
                         </div>
@@ -604,9 +614,9 @@
                             </div>
                             <div>
                                 <label for="sim-client-phone" class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
-                                    7. Téléphone Client
+                                    7. Votre téléphone *
                                 </label>
-                                <input type="tel" id="sim-client-phone" placeholder="Ex : 07 12 34 56 78" class="w-full bg-navy-900 border border-white/15 rounded-xl py-2.5 px-3.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-brand-orange">
+                                <input type="tel" id="sim-client-phone" placeholder="Ex : 07 00 00 00 00" class="w-full bg-navy-900 border border-white/15 rounded-xl py-2.5 px-3.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-brand-orange">
                             </div>
                         </div>
                     </div>
@@ -624,11 +634,22 @@
                             </div>
                             <div>
                                 <div class="text-[11px] text-slate-400">Total estimé</div>
-                                <div id="res-total" class="font-display font-extrabold text-base sm:text-lg text-brand-orange">1 000 FCFA</div>
+                                <div id="res-total" class="font-display font-extrabold text-base sm:text-lg text-brand-orange">500 FCFA</div>
                             </div>
                         </div>
                         <div id="res-delivery-breakdown" class="text-center text-xs text-slate-400">
-                            Frais de course : <strong class="text-white">1 000 FCFA</strong> (Zone urbaine Man)
+                            Frais de livraison : <strong class="text-white">500 FCFA</strong> (Ville de Man)
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <button type="button" onclick="publishDeliveryRequest()" class="w-full py-3.5 px-4 rounded-2xl bg-brand-orange hover:bg-brand-hover text-white font-bold text-xs sm:text-sm shadow-xl shadow-brand-orange/30 transition-all flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-paper-plane"></i>
+                                <span>Publier la demande</span>
+                            </button>
+                            <button type="button" onclick="startLiveTrackingSimulation()" class="w-full py-3.5 px-4 rounded-2xl bg-navy-950 hover:bg-navy-900 border border-white/15 text-white font-bold text-xs sm:text-sm transition-all flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-satellite-dish text-emerald-400"></i>
+                                <span>Aperçu suivi GPS</span>
+                            </button>
                         </div>
 
                         <!-- Bandeau de notification en direct côté Client -->
@@ -1448,7 +1469,7 @@
                             <i class="fa-solid fa-chevron-down text-sm text-brand-orange transition-transform duration-300"></i>
                         </button>
                         <div class="px-6 pb-5 text-sm text-slate-600 leading-relaxed hidden">
-                            Dans les quartiers du centre-ville de Man, nos tarifs sont de <strong>1 000 FCFA</strong> pour un document ou petit colis (ainsi que pour la livraison d'un repas), et <strong>1 500 FCFA</strong> pour un colis moyen. Pour les <strong>quartiers bien éloignés situés aux sorties de la ville</strong> (Route des Cascades, Camp Sea, sortie Danané, sortie Biankouma, sortie Facobly/Logoualé, Zélé/Aérodrome), le tarif de livraison est fixé à <strong>2 000 FCFA</strong>.
+                            Dans les quartiers de la ville de Man (y compris <strong>Camp Sea</strong> et <strong>Route des Cascades</strong>), nos frais de livraison sont de <strong>500 FCFA</strong> pour un document, un petit colis ou une livraison de repas, et <strong>700 FCFA</strong> pour un colis moyen. Pour les <strong>quartiers éloignés et sorties de ville</strong> (Kassiapleu, sortie Danané, sortie Biankouma, sortie Facobly/Logoualé, Zélé/Aérodrome, Dompleu), le tarif est fixé à <strong>1 000 FCFA</strong> (document, petit colis, nourriture) et <strong>1 500 FCFA</strong> (colis moyen).
                         </div>
                     </div>
 
@@ -1726,7 +1747,7 @@
                 tabRepas.className = 'py-2 px-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition-all flex items-center justify-center gap-1.5';
                 badge.textContent = 'Course Express';
                 title.textContent = 'Petit Colis • Code PIN #4829';
-                price.textContent = '1 000 FCFA';
+                price.textContent = '500 FCFA';
                 eta.innerHTML = '<i class="fa-regular fa-clock mr-1"></i>12 min';
                 orig.textContent = 'Quartier Commerce, Man';
                 dest.textContent = 'Quartier Libreville, Man';
@@ -1735,45 +1756,47 @@
                 tabColis.className = 'py-2 px-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition-all flex items-center justify-center gap-1.5';
                 badge.textContent = 'Repas & Resto';
                 title.textContent = 'Poulet Braisé + Attiéké (x2)';
-                price.textContent = '4 500 FCFA';
-                eta.innerHTML = '<i class="fa-regular fa-clock mr-1"></i>18 min';
-                orig.textContent = 'Maquis Les 18 Montagnes • Man';
-                dest.textContent = 'Grand Gbapleu, Man';
+                price.textContent = '4 000 FCFA';
+                eta.innerHTML = '<i class="fa-regular fa-clock mr-1"></i>22 min';
+                orig.textContent = 'Maquis Le Palmier, Man';
+                dest.textContent = 'Quartier Libreville, Man';
             }
         }
 
-        // --- 3. SIMULATEUR DE COURSE & SUIVI GPS ---
+        // --- 3. SIMULATEUR DE COURSE & SUIVI GPS EN DIRECT À MAN ---
         let currentSimMode = 'colis';
-        let selectedPackagePrice = 1000;
+        let selectedPackageSize = 'petit';
+        let selectedPackagePrice = 500;
         let trackingInterval = null;
 
         const originOptions = {
             colis: [
-                { value: 'commerce', zone: 'standard', label: 'Man — Quartier Commerce / Gare Routière', lat: 7.411, lng: -7.554 },
-                { value: 'libreville', zone: 'standard', label: 'Man — Quartier Libreville', lat: 7.416, lng: -7.546 },
-                { value: 'gbapleu', zone: 'standard', label: 'Man — Grand Gbapleu / Petit Gbapleu', lat: 7.401, lng: -7.562 },
-                { value: 'domoraud', zone: 'standard', label: 'Man — Quartier Domoraud / Thérèse', lat: 7.406, lng: -7.543 },
-                { value: 'koko', zone: 'standard', label: 'Man — Quartier Kôkô / Air France', lat: 7.419, lng: -7.558 },
-                { value: 'dioulabougou', zone: 'standard', label: 'Man — Dioulabougou / Lycée Moderne', lat: 7.413, lng: -7.551 },
-                { value: 'kennedy', zone: 'standard', label: 'Man — Quartier Kennedy / Château', lat: 7.415, lng: -7.560 },
-                { value: 'quinze_ans', zone: 'standard', label: 'Man — Quartier 15 Ans / Gbepleu', lat: 7.408, lng: -7.557 },
-                { value: 'belleville', zone: 'standard', label: 'Man — Belleville / Doyagouiné', lat: 7.421, lng: -7.549 },
-                { value: 'sari', zone: 'standard', label: 'Man — Sari / Quartier Administratif', lat: 7.404, lng: -7.550 },
-                { value: 'campus', zone: 'standard', label: 'Man — Université Polytechnique / CAFOP', lat: 7.392, lng: -7.535 },
-                { value: 'cascades_campsea', zone: 'remote', label: 'Man — Route des Cascades / Camp Sea (Sortie Ouest — 2 000 F)', lat: 7.432, lng: -7.575 },
-                { value: 'route_danane', zone: 'remote', label: 'Man — Sortie Route de Danané / Grand-Zia (2 000 F)', lat: 7.395, lng: -7.582 },
-                { value: 'route_biankouma', zone: 'remote', label: 'Man — Sortie Route de Biankouma / Odienné / Krikouma (2 000 F)', lat: 7.436, lng: -7.548 },
-                { value: 'route_facobly', zone: 'remote', label: 'Man — Sortie Route de Facobly / Logoualé / Blapleu (2 000 F)', lat: 7.418, lng: -7.522 },
-                { value: 'route_duekoue', zone: 'remote', label: 'Man — Sortie Route de Duékoué / Zélé / Aérodrome (2 000 F)', lat: 7.382, lng: -7.528 },
-                { value: 'dompleu_periph', zone: 'remote', label: 'Man — Dompleu / Bantégouin / Périphérie Sud (2 000 F)', lat: 7.390, lng: -7.568 }
+                { value: 'commerce', label: 'Man — Quartier Commerce / Grand Marché', zone: 'standard', lat: 7.411, lng: -7.554 },
+                { value: 'libreville', label: 'Man — Quartier Libreville', zone: 'standard', lat: 7.416, lng: -7.546 },
+                { value: 'gbapleu', label: 'Man — Grand Gbapleu / Petit Gbapleu', zone: 'standard', lat: 7.401, lng: -7.562 },
+                { value: 'domoraud', label: 'Man — Quartier Domoraud / Thérèse', zone: 'standard', lat: 7.406, lng: -7.543 },
+                { value: 'koko', label: 'Man — Quartier Kôkô / Air France', zone: 'standard', lat: 7.419, lng: -7.558 },
+                { value: 'dioulabougou', label: 'Man — Dioulabougou / Lycée Moderne', zone: 'standard', lat: 7.413, lng: -7.551 },
+                { value: 'kennedy', label: 'Man — Quartier Kennedy / Château', zone: 'standard', lat: 7.415, lng: -7.560 },
+                { value: 'quinze_ans', label: 'Man — Quartier 15 Ans / Gbepleu', zone: 'standard', lat: 7.408, lng: -7.557 },
+                { value: 'belleville', label: 'Man — Belleville / Doyagouiné', zone: 'standard', lat: 7.421, lng: -7.549 },
+                { value: 'sari', label: 'Man — Sari / Quartier Administratif', zone: 'standard', lat: 7.404, lng: -7.550 },
+                { value: 'campus', label: 'Man — Université Polytechnique / CAFOP', zone: 'standard', lat: 7.392, lng: -7.535 },
+                { value: 'cascades', label: 'Man — Route des Cascades / Camp Sea', zone: 'standard', lat: 7.428, lng: -7.571 },
+                { value: 'kassiapleu', label: 'Man — Kassiapleu (Éloigné)', zone: 'remote', lat: 7.382, lng: -7.568 },
+                { value: 'route_danane', label: 'Man — Sortie Route de Danané / Grand-Zia (Éloigné)', zone: 'remote', lat: 7.395, lng: -7.582 },
+                { value: 'route_biankouma', label: 'Man — Sortie Route de Biankouma / Odienné / Krikouma (Éloigné)', zone: 'remote', lat: 7.436, lng: -7.548 },
+                { value: 'route_facobly', label: 'Man — Sortie Route de Facobly / Logoualé / Blapleu (Éloigné)', zone: 'remote', lat: 7.418, lng: -7.522 },
+                { value: 'route_duekoue', label: 'Man — Sortie Route de Duékoué / Zélé / Aérodrome (Éloigné)', zone: 'remote', lat: 7.382, lng: -7.528 },
+                { value: 'dompleu_periph', label: 'Man — Dompleu / Bantégouin / Périphérie Sud (Éloigné)', zone: 'remote', lat: 7.390, lng: -7.568 }
             ],
             repas: [
-                { value: 'commerce', zone: 'standard', label: 'Maquis Le Tonkpi — Quartier Commerce', lat: 7.411, lng: -7.554 },
-                { value: 'libreville', zone: 'standard', label: 'Saveurs des 18 Montagnes — Libreville', lat: 7.416, lng: -7.546 },
-                { value: 'gbapleu', zone: 'standard', label: 'BIJOU Restaurant & Grill — Grand Gbapleu', lat: 7.401, lng: -7.562 },
-                { value: 'domoraud', zone: 'standard', label: 'Espace Garba & Poulet — Domoraud', lat: 7.406, lng: -7.543 },
-                { value: 'koko', zone: 'standard', label: 'Délice d\'Air France — Quartier Kôkô', lat: 7.419, lng: -7.558 },
-                { value: 'cascades_campsea', zone: 'remote', label: 'Resto La Cascade — Route des Cascades / Camp Sea (Sortie — 2 000 F)', lat: 7.432, lng: -7.575 }
+                { value: 'bijou_gbapleu', label: 'Restaurant BIJOU (Grand Gbapleu, Man)', zone: 'standard', lat: 7.401, lng: -7.562 },
+                { value: 'palmier_commerce', label: 'Maquis Le Palmier d\'Or (Commerce, Man)', zone: 'standard', lat: 7.411, lng: -7.554 },
+                { value: 'montagnes_libreville', label: 'Grillades des 18 Montagnes (Libreville, Man)', zone: 'standard', lat: 7.416, lng: -7.546 },
+                { value: 'delices_koko', label: 'Les Délices du Tonkpi (Kôkô / Air France, Man)', zone: 'standard', lat: 7.419, lng: -7.558 },
+                { value: 'campus_food', label: 'Fast-Food Campus Express (Université Man)', zone: 'standard', lat: 7.392, lng: -7.535 },
+                { value: 'cascades_lodge', label: 'Espace Cascades & Camp Sea (Man)', zone: 'standard', lat: 7.428, lng: -7.571 }
             ]
         };
 
@@ -1784,40 +1807,55 @@
             const optColis = document.getElementById('sim-option-colis');
             const optRepas = document.getElementById('sim-option-repas');
             const originLabel = document.getElementById('sim-origin-label');
+            const originIcon = document.getElementById('sim-origin-icon');
+            const originSelect = document.getElementById('sim-origin');
             const mapOrigBadge = document.getElementById('map-orig-badge');
 
             if (mode === 'colis') {
                 btnColis.className = 'py-3 px-4 rounded-xl font-bold text-sm bg-brand-orange text-white shadow-md transition-all flex items-center justify-center gap-2';
                 btnRepas.className = 'py-3 px-4 rounded-xl font-bold text-sm text-slate-400 hover:text-white transition-all flex items-center justify-center gap-2';
-                if (optColis) optColis.classList.remove('hidden');
-                if (optRepas) optRepas.classList.add('hidden');
-                if (originLabel) originLabel.textContent = '2. Point de retrait (Expéditeur)';
+                optColis.classList.remove('hidden');
+                optRepas.classList.add('hidden');
+                originLabel.textContent = '2. Point de retrait à Man (Expéditeur)';
+                originIcon.className = 'fa-solid fa-location-dot absolute left-4 top-1/2 -translate-y-1/2 text-emerald-400';
                 if (mapOrigBadge) mapOrigBadge.textContent = 'Point de retrait';
             } else {
                 btnRepas.className = 'py-3 px-4 rounded-xl font-bold text-sm bg-brand-orange text-white shadow-md transition-all flex items-center justify-center gap-2';
                 btnColis.className = 'py-3 px-4 rounded-xl font-bold text-sm text-slate-400 hover:text-white transition-all flex items-center justify-center gap-2';
-                if (optRepas) optRepas.classList.remove('hidden');
-                if (optColis) optColis.classList.add('hidden');
-                if (originLabel) originLabel.textContent = '2. Restaurant ou Maquis partenaire';
+                optRepas.classList.remove('hidden');
+                optColis.classList.add('hidden');
+                originLabel.textContent = '2. Restaurant / Maquis partenaire à Man';
+                originIcon.className = 'fa-solid fa-utensils absolute left-4 top-1/2 -translate-y-1/2 text-emerald-400';
                 if (mapOrigBadge) mapOrigBadge.textContent = 'Restaurant partenaire';
             }
 
-            const originSelect = document.getElementById('sim-origin');
-            if (originSelect) {
-                originSelect.innerHTML = '';
-                originOptions[mode].forEach(opt => {
-                    const optionEl = document.createElement('option');
-                    optionEl.value = opt.value;
-                    optionEl.textContent = opt.label;
-                    optionEl.dataset.zone = opt.zone || 'standard';
-                    optionEl.dataset.lat = opt.lat;
-                    optionEl.dataset.lng = opt.lng;
-                    originSelect.appendChild(optionEl);
-                });
-            }
+            originSelect.innerHTML = '';
+            originOptions[mode].forEach(item => {
+                const opt = document.createElement('option');
+                opt.value = item.value;
+                opt.textContent = item.label;
+                opt.dataset.zone = item.zone || 'standard';
+                opt.dataset.lat = item.lat;
+                opt.dataset.lng = item.lng;
+                originSelect.appendChild(opt);
+            });
 
             calculateSimulation();
         }
+
+        function selectPackageSize(size, basePrice) {
+            selectedPackageSize = size;
+            selectedPackagePrice = basePrice;
+            document.querySelectorAll('.pkg-btn').forEach(btn => {
+                if (btn.dataset.size === size) {
+                    btn.className = 'pkg-btn py-2.5 px-2 rounded-xl border border-brand-orange bg-brand-orange/20 text-white text-xs font-bold text-center transition-all';
+                } else {
+                    btn.className = 'pkg-btn py-2.5 px-2 rounded-xl border border-white/10 bg-navy-900 text-slate-300 text-xs font-bold text-center transition-all hover:border-white/30';
+                }
+            });
+            calculateSimulation();
+        }
+
         function isRemoteOutskirtRoute() {
             const originSelect = document.getElementById('sim-origin');
             const destSelect = document.getElementById('sim-destination');
@@ -1827,15 +1865,22 @@
             return origZone === 'remote' || destZone === 'remote';
         }
 
-        function getComputedDeliveryPrice() {
+        function getDeliveryFee() {
             const isRemote = isRemoteOutskirtRoute();
+            if (currentSimMode === 'colis' && selectedPackageSize === 'moyen') {
+                return isRemote ? 1500 : 700;
+            }
+            return isRemote ? 1000 : 500;
+        }
+
+        function getComputedDeliveryPrice() {
+            const fee = getDeliveryFee();
             if (currentSimMode === 'colis') {
-                return isRemote ? 2000 : selectedPackagePrice;
+                return fee;
             } else {
                 const mealSelect = document.getElementById('sim-meal');
                 const mealPrice = mealSelect ? (parseInt(mealSelect.value, 10) || 3500) : 3500;
-                const deliveryFee = isRemote ? 2000 : 1000;
-                return mealPrice + deliveryFee;
+                return mealPrice + fee;
             }
         }
 
@@ -1862,23 +1907,22 @@
             const roundedDist = distKm.toFixed(1).replace('.', ',');
             const etaMin = Math.max(8, Math.round(distKm * 3.2 + 5));
 
-            const isKassiapleu = destOpt.value === 'kassiapleu';
-            let totalPrice = 0;
-            if (currentSimMode === 'colis') {
-                totalPrice = isKassiapleu ? 2000 : selectedPackagePrice;
-            } else {
-                const mealSelect = document.getElementById('sim-meal');
-                const mealPrice = mealSelect ? (parseInt(mealSelect.value, 10) || 3500) : 3500;
-                const deliveryFee = isKassiapleu ? 2000 : 1000;
-                totalPrice = mealPrice + deliveryFee;
-            }
+            const isRemote = isRemoteOutskirtRoute();
+            const deliveryFee = getDeliveryFee();
+            const totalPrice = getComputedDeliveryPrice();
 
             const resDist = document.getElementById('res-distance');
             const resEta = document.getElementById('res-eta');
             const resTotal = document.getElementById('res-total');
+            const resBreakdown = document.getElementById('res-delivery-breakdown');
+
             if (resDist) resDist.textContent = roundedDist + ' km';
             if (resEta) resEta.textContent = etaMin + ' min';
             if (resTotal) resTotal.textContent = totalPrice.toLocaleString('fr-FR') + ' FCFA';
+            if (resBreakdown) {
+                const zoneLabel = isRemote ? 'Quartier éloigné / Sortie de ville' : 'Ville de Man';
+                resBreakdown.innerHTML = `Frais de livraison : <strong class="text-white">${deliveryFee.toLocaleString('fr-FR')} FCFA</strong> (${zoneLabel})`;
+            }
         }
 
         function startLiveTrackingSimulation() {
@@ -2017,30 +2061,24 @@
             const origText = originSelect.options[originSelect.selectedIndex].textContent;
             const destOpt = destSelect.options[destSelect.selectedIndex];
             const destText = destOpt.textContent;
-            const isKassiapleu = destOpt.value === 'kassiapleu';
             const paymentText = paymentSelect.value;
             const clientName = (clientNameInput.value || '').trim() || 'Client Man';
             const clientPhone = (clientPhoneInput.value || '').trim() || '07 00 00 00 00';
 
+            const deliveryFee = getDeliveryFee();
+            const totalAmount = getComputedDeliveryPrice();
+
             let serviceLabel = 'Colis Express';
-            let detailLabel = 'Petit colis (1 000 FCFA)';
-            let totalAmount = isKassiapleu ? 2000 : selectedPackagePrice;
+            let detailLabel = '';
 
             if (currentSimMode === 'colis') {
-                if (isKassiapleu) {
-                    detailLabel = 'Zone Kassiapleu (2 000 FCFA)';
-                } else if (selectedPackagePrice === 1500) {
-                    detailLabel = 'Colis moyen (1 500 FCFA)';
-                } else {
-                    detailLabel = 'Document / Petit colis (1 000 FCFA)';
-                }
+                const sizeNames = { document: 'Document', petit: 'Petit colis', moyen: 'Colis moyen' };
+                detailLabel = `${sizeNames[selectedPackageSize] || 'Colis'} (${deliveryFee.toLocaleString('fr-FR')} FCFA)`;
             } else {
                 serviceLabel = 'Repas & Resto';
                 const mealSelect = document.getElementById('sim-meal');
-                detailLabel = mealSelect.options[mealSelect.selectedIndex].textContent.split('—')[0].trim();
-                const mealPrice = parseInt(mealSelect.value, 10) || 3500;
-                const deliveryFee = isKassiapleu ? 2000 : 1000;
-                totalAmount = mealPrice + deliveryFee;
+                const mealName = mealSelect.options[mealSelect.selectedIndex].textContent.split('—')[0].trim();
+                detailLabel = `${mealName} + Livraison ${deliveryFee.toLocaleString('fr-FR')} FCFA`;
             }
 
             const now = new Date();
@@ -2765,7 +2803,7 @@
                 title: 'Conditions Générales d\'Utilisation (CGU)',
                 html: `<p>L'utilisation des services SINALY EXPRESS implique l'acceptation pleine et entière des présentes conditions.</p>
                        <p><strong>Colis interdits :</strong> Il est strictement interdit d'expédier des produits illicites, dangereux, inflammables ou périssables non emballés.</p>
-                       <p><strong>Tarification :</strong> Les tarifs sont affichés en FCFA avant validation (1 000 FCFA pour document/petit colis, 1 500 FCFA pour colis moyen).</p>`
+                       <p><strong>Tarification :</strong> Dans la ville de Man : 500 FCFA (document, petit colis, nourriture) et 700 FCFA (colis moyen). Quartiers éloignés : 1 000 FCFA (document, petit colis, nourriture) et 1 500 FCFA (colis moyen).</p>`
             },
             gps: {
                 title: 'Utilisation des Données de Localisation (GPS)',
