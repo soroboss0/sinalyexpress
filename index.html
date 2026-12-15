@@ -772,7 +772,7 @@
                         <i id="auth-gate-icon" class="fa-solid fa-key"></i>
                     </div>
                     <div>
-                        <span id="auth-gate-badge" class="text-[11px] font-bold uppercase tracking-wider text-brand-orange">Accès restreint • Code obligatoire</span>
+                        <span id="auth-gate-badge" class="text-[11px] font-bold uppercase tracking-wider text-brand-orange">Accès restreint • Code personnel</span>
                         <h3 id="auth-gate-title" class="font-display font-extrabold text-xl">Connexion Espace Livreurs</h3>
                     </div>
                 </div>
@@ -781,15 +781,26 @@
                     Cet espace est réservé aux <strong>livreurs agréés</strong> et au <strong>gestionnaire</strong>. Saisissez votre code personnel de <strong>8 caractères minimum</strong> pour accéder aux demandes en attente.
                 </p>
 
-                <form onsubmit="handleOpsLogin(event)" class="space-y-4">
+                <!-- Bascule : Se connecter vs Choisir / Définir son propre code -->
+                <div class="grid grid-cols-2 gap-1.5 bg-navy-950 p-1 rounded-xl border border-white/10 mb-5">
+                    <button type="button" id="auth-subtab-login" onclick="switchAuthSubtab('login')" class="py-2 px-3 rounded-lg text-xs font-bold bg-brand-orange text-white transition-all">
+                        Se connecter
+                    </button>
+                    <button type="button" id="auth-subtab-setup" onclick="switchAuthSubtab('setup')" class="py-2 px-3 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition-all">
+                        Choisir / Créer mon code
+                    </button>
+                </div>
+
+                <!-- Formulaire 1 : Connexion avec son code -->
+                <form id="ops-login-form" onsubmit="handleOpsLogin(event)" class="space-y-4">
                     <div>
                         <label for="ops-access-code" class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
-                            Code de connexion (8 caractères min.) *
+                            Votre code de connexion (8 caractères min.) *
                         </label>
                         <div class="relative">
                             <i class="fa-solid fa-lock absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
-                            <input type="password" id="ops-access-code" minlength="8" required placeholder="Entrez votre code (min. 8 caractères)" class="w-full bg-navy-950 border border-white/15 rounded-xl py-3.5 pl-11 pr-12 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-brand-orange font-mono tracking-wider">
-                            <button type="button" onclick="toggleAuthCodeVisibility()" aria-label="Afficher ou masquer le code" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white p-1">
+                            <input type="password" id="ops-access-code" minlength="8" required placeholder="Entrez votre code personnel" class="w-full bg-navy-950 border border-white/15 rounded-xl py-3.5 pl-11 pr-12 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-brand-orange font-mono tracking-wider">
+                            <button type="button" onclick="toggleInputVisibility('ops-access-code', 'auth-eye-icon')" aria-label="Afficher ou masquer le code" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white p-1">
                                 <i id="auth-eye-icon" class="fa-solid fa-eye"></i>
                             </button>
                         </div>
@@ -804,14 +815,56 @@
                     </button>
                 </form>
 
-                <!-- Aide-mémoire des codes de démonstration (pour vos tests) -->
-                <div class="mt-6 pt-4 border-t border-white/10 text-[11px] text-slate-400 space-y-1.5">
-                    <div class="font-bold text-slate-300"><i class="fa-solid fa-circle-info text-brand-orange mr-1"></i>Codes de connexion configurés (8+ caractères) :</div>
-                    <div>• <strong>Gestionnaire (Accès total) :</strong> <code class="bg-navy-950 px-2 py-0.5 rounded text-emerald-400 select-all">GESTION2026</code></div>
-                    <div>• <strong>Abdoulaye Koné (Livreur) :</strong> <code class="bg-navy-950 px-2 py-0.5 rounded text-brand-orange select-all">ABDOU4892</code></div>
-                    <div>• <strong>Kouassi Martial (Livreur) :</strong> <code class="bg-navy-950 px-2 py-0.5 rounded text-brand-orange select-all">MARTIAL74</code></div>
-                    <div>• <strong>Traoré Seydou (Livreur) :</strong> <code class="bg-navy-950 px-2 py-0.5 rounded text-brand-orange select-all">SEYDOU310</code></div>
-                    <div>• <strong>Bamba Moussa (Livreur) :</strong> <code class="bg-navy-950 px-2 py-0.5 rounded text-brand-orange select-all">BAMBA9021</code></div>
+                <!-- Formulaire 2 : Choix / Personnalisation initiale du code par le livreur ou le gestionnaire -->
+                <form id="ops-setup-form" onsubmit="handleInitialCodeChoice(event)" class="hidden space-y-4">
+                    <div>
+                        <label for="setup-account-select" class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+                            Sélectionnez votre profil *
+                        </label>
+                        <select id="setup-account-select" class="w-full bg-navy-950 border border-white/15 rounded-xl py-3 px-4 text-sm text-white font-semibold focus:outline-none focus:border-brand-orange">
+                            <!-- Options générées dynamiquement selon l'onglet (Livreurs ou Gestionnaire) -->
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="setup-current-code" class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+                            Code actuel (si déjà défini)
+                        </label>
+                        <input type="password" id="setup-current-code" placeholder="Laissez vide si 1ère configuration" class="w-full bg-navy-950 border border-white/15 rounded-xl py-3 px-4 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-brand-orange font-mono">
+                    </div>
+
+                    <div>
+                        <label for="setup-new-code" class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+                            Nouveau code choisi (8 caractères minimum) *
+                        </label>
+                        <div class="relative">
+                            <input type="password" id="setup-new-code" minlength="8" required placeholder="Ex : MONCODE2026 (min. 8 car.)" class="w-full bg-navy-950 border border-white/15 rounded-xl py-3 pl-4 pr-11 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-brand-orange font-mono">
+                            <button type="button" onclick="toggleInputVisibility('setup-new-code', 'setup-eye-icon')" aria-label="Afficher" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white p-1">
+                                <i id="setup-eye-icon" class="fa-solid fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="setup-confirm-code" class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+                            Confirmez votre nouveau code *
+                        </label>
+                        <input type="password" id="setup-confirm-code" minlength="8" required placeholder="Répétez le nouveau code" class="w-full bg-navy-950 border border-white/15 rounded-xl py-3 px-4 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-brand-orange font-mono">
+                    </div>
+
+                    <p id="setup-error-msg" class="hidden text-xs text-rose-400 font-semibold">
+                        <i class="fa-solid fa-circle-exclamation mr-1"></i><span>Erreur de validation.</span>
+                    </p>
+
+                    <button type="submit" class="w-full py-3.5 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-lg transition-all flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-check-double"></i>
+                        <span>Enregistrer mon code et me connecter</span>
+                    </button>
+                </form>
+
+                <!-- Aide-mémoire dynamique des profils actifs -->
+                <div id="auth-accounts-hint" class="mt-6 pt-4 border-t border-white/10 text-[11px] text-slate-400 space-y-1">
+                    <!-- Contenu injecté par JS -->
                 </div>
             </div>
 
@@ -830,7 +883,7 @@
                     </div>
 
                     <div class="flex flex-col sm:flex-row items-center gap-3 w-full lg:w-auto">
-                        <div class="w-full sm:w-72">
+                        <div class="w-full sm:w-64">
                             <label for="active-driver-select" class="block text-[11px] font-semibold text-slate-400 mb-1">Livreur attribué :</label>
                             <select id="active-driver-select" class="w-full bg-navy-800 border border-white/15 rounded-xl px-4 py-3 text-sm text-white font-semibold focus:outline-none focus:border-brand-orange disabled:opacity-75 disabled:cursor-not-allowed">
                                 <option value="Abdoulaye Koné (MAN-4892-CI)">Abdoulaye Koné • Moto (MAN-4892-CI)</option>
@@ -839,6 +892,10 @@
                                 <option value="Bamba Moussa (MAN-9021-CI)">Bamba Moussa • Tricycle (MAN-9021-CI)</option>
                             </select>
                         </div>
+                        <button type="button" onclick="openChangeCodeModal()" class="w-full sm:w-auto flex items-center justify-center gap-2 bg-navy-800 hover:bg-navy-700 border border-white/15 text-brand-orange px-4 py-3 rounded-xl text-xs font-bold self-end transition-colors">
+                            <i class="fa-solid fa-key"></i>
+                            <span>Modifier mon code</span>
+                        </button>
                         <button type="button" onclick="logoutOpsSession()" class="w-full sm:w-auto flex items-center justify-center gap-2 bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 px-4 py-3 rounded-xl text-xs font-bold self-end transition-colors">
                             <i class="fa-solid fa-right-from-bracket"></i>
                             <span>Déconnexion</span>
@@ -882,7 +939,7 @@
 
             <!-- ==================== VUE 2 : ESPACE GESTIONNAIRE (ÉNUMÉRATEUR & BILAN FINANCIER) ==================== -->
             <div id="ops-panel-manager" class="hidden space-y-8">
-                <!-- En-tête de session Gestionnaire + Bouton Déconnexion -->
+                <!-- En-tête de session Gestionnaire + Bouton Modifier Code & Déconnexion -->
                 <div class="bg-navy-900 text-white rounded-3xl p-5 sm:p-6 shadow-lg flex flex-col sm:flex-row items-center justify-between gap-4">
                     <div class="flex items-center gap-3">
                         <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-lg">
@@ -893,48 +950,15 @@
                             <div class="text-sm font-bold text-white">Supervision complète & Énumérateur financier — Man</div>
                         </div>
                     </div>
-                    <button type="button" onclick="logoutOpsSession()" class="w-full sm:w-auto flex items-center justify-center gap-2 bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 px-4 py-2.5 rounded-xl text-xs font-bold transition-colors">
-                        <i class="fa-solid fa-right-from-bracket"></i>
-                        <span>Verrouiller / Déconnexion</span>
-                    </button>
-                </div>
-
-                <!-- Compteurs Globaux (Énumérateur) -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-                    <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm">
-                        <div class="flex items-center justify-between mb-3">
-                            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">En attente</span>
-                            <div class="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-600 flex items-center justify-center"><i class="fa-solid fa-clock"></i></div>
-                        </div>
-                        <div id="mgr-stat-pending" class="font-display font-extrabold text-3xl text-navy-900">0</div>
-                        <div class="text-xs text-slate-500 mt-1">Demandes disponibles</div>
-                    </div>
-
-                    <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm">
-                        <div class="flex items-center justify-between mb-3">
-                            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Acceptées (En cours)</span>
-                            <div class="w-10 h-10 rounded-xl bg-blue-500/10 text-blue-600 flex items-center justify-center"><i class="fa-solid fa-motorcycle"></i></div>
-                        </div>
-                        <div id="mgr-stat-accepted" class="font-display font-extrabold text-3xl text-navy-900">0</div>
-                        <div class="text-xs text-slate-500 mt-1">Prises en charge par un livreur</div>
-                    </div>
-
-                    <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm">
-                        <div class="flex items-center justify-between mb-3">
-                            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Livraisons Validées</span>
-                            <div class="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-600 flex items-center justify-center"><i class="fa-solid fa-circle-check"></i></div>
-                        </div>
-                        <div id="mgr-stat-validated" class="font-display font-extrabold text-3xl text-emerald-600">0</div>
-                        <div class="text-xs text-slate-500 mt-1">Courses terminées et confirmées</div>
-                    </div>
-
-                    <div class="bg-navy-900 text-white rounded-3xl p-6 shadow-lg">
-                        <div class="flex items-center justify-between mb-3">
-                            <span class="text-xs font-bold uppercase tracking-wider text-brand-orange">Montant Total Validé</span>
-                            <div class="w-10 h-10 rounded-xl bg-brand-orange/20 text-brand-orange flex items-center justify-center"><i class="fa-solid fa-coins"></i></div>
-                        </div>
-                        <div id="mgr-stat-revenue" class="font-display font-extrabold text-2xl sm:text-3xl text-white">0 FCFA</div>
-                        <div class="text-xs text-slate-400 mt-1">Cumul des livraisons validées</div>
+                    <div class="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
+                        <button type="button" onclick="openChangeCodeModal()" class="flex-1 sm:flex-initial flex items-center justify-center gap-2 bg-navy-800 hover:bg-navy-700 border border-white/15 text-brand-orange px-4 py-2.5 rounded-xl text-xs font-bold transition-colors">
+                            <i class="fa-solid fa-key"></i>
+                            <span>Modifier les codes</span>
+                        </button>
+                        <button type="button" onclick="logoutOpsSession()" class="flex-1 sm:flex-initial flex items-center justify-center gap-2 bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 px-4 py-2.5 rounded-xl text-xs font-bold transition-colors">
+                            <i class="fa-solid fa-right-from-bracket"></i>
+                            <span>Déconnexion</span>
+                        </button>
                     </div>
                 </div>
 
@@ -1461,65 +1485,65 @@
                             <i class="fa-brands fa-whatsapp text-emerald-400 text-base"></i>
                             <span>Support Client 7j/7</span>
                         </li>
-                        <li class="flex items-center gap-3">
-                            <i class="fa-solid fa-envelope text-brand-orange"></i>
-                            <span>contact@sinalyexpress.ci</span>
-                        </li>
-                    </ul>
-                    <button onclick="showToast('Ouverture de la messagerie support WhatsApp SINALY EXPRESS...', 'info')" class="mt-5 w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center justify-center gap-2 transition-colors">
-                        <i class="fa-brands fa-whatsapp text-base"></i>
-                        <span>Discuter sur WhatsApp</span>
-                    </button>
-                </div>
-            </div>
-
-            <div class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
-                <p>© 2026 SINALY EXPRESS. Tous droits réservés.</p>
-                <p>Livraison rapide de colis et de repas • Ville de Man</p>
-            </div>
-        </div>
-    </footer>
-
-    <!-- ==================== MODALE LÉGALE & SUPPRESSION DE COMPTE ==================== -->
-    <div id="legal-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-navy-950/80 backdrop-blur-sm p-4">
-        <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl relative animate-fade-in">
-            <button onclick="closeLegalModal()" aria-label="Fermer" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center">
-                <i class="fa-solid fa-xmark"></i>
-            </button>
-            <h3 id="legal-modal-title" class="font-display font-extrabold text-xl text-navy-900 mb-3">Titre</h3>
-            <div id="legal-modal-body" class="text-sm text-slate-600 space-y-3 leading-relaxed max-h-[60vh] overflow-y-auto pr-1">
-                <!-- Contenu dynamique -->
-            </div>
-            <div class="mt-6 pt-4 border-t border-slate-100 flex justify-end">
-                <button onclick="closeLegalModal()" class="px-5 py-2.5 rounded-xl bg-navy-900 text-white font-bold text-xs hover:bg-brand-orange transition-colors">
-                    Fermer
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- ==================== MODALE ALERTE TÉLÉCHARGEMENT STORES ==================== -->
-    <div id="download-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-navy-950/80 backdrop-blur-sm p-4">
+    <!-- ==================== MODALE DE MODIFICATION DU CODE DE CONNEXION ==================== -->
+    <div id="change-code-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-navy-950/80 backdrop-blur-sm p-4">
         <div class="bg-navy-900 border border-white/15 text-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl relative">
-            <button onclick="closeDownloadAlertModal()" aria-label="Fermer" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-navy-800 hover:bg-navy-700 text-slate-300 flex items-center justify-center">
+            <button onclick="closeChangeCodeModal()" aria-label="Fermer" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-navy-800 hover:bg-navy-700 text-slate-300 flex items-center justify-center">
                 <i class="fa-solid fa-xmark"></i>
             </button>
-            <div class="w-12 h-12 rounded-2xl bg-brand-orange/20 text-brand-orange flex items-center justify-center text-2xl mb-4">
-                <i class="fa-solid fa-mobile-screen-button"></i>
+            <div class="w-12 h-12 rounded-2xl bg-brand-orange/20 text-brand-orange flex items-center justify-center text-xl mb-4">
+                <i class="fa-solid fa-key"></i>
             </div>
-            <h3 class="font-display font-extrabold text-xl text-white mb-2">
-                Téléchargement <span id="download-platform-name" class="text-brand-orange">Mobile</span>
+            <h3 class="font-display font-extrabold text-xl text-white mb-1">
+                Modifier le code de connexion
             </h3>
-            <p class="text-sm text-slate-300 leading-relaxed mb-5">
-                L'application <strong>SINALY EXPRESS</strong> est en cours de déploiement pour la ville de Man. Inscrivez votre numéro WhatsApp pour recevoir le lien officiel dès sa mise en ligne.
+            <p class="text-xs text-slate-300 leading-relaxed mb-5">
+                Définissez un nouveau code personnel d'au moins <strong>8 caractères</strong>. La modification est enregistrée immédiatement.
             </p>
-            <form onsubmit="handleModalDownloadSubmit(event)" class="space-y-3">
-                <div class="relative">
-                    <i class="fa-brands fa-whatsapp absolute left-4 top-1/2 -translate-y-1/2 text-emerald-400 text-lg"></i>
-                    <input type="tel" required placeholder="Votre numéro WhatsApp à Man" class="w-full bg-navy-800 border border-white/15 rounded-xl py-3.5 pl-11 pr-4 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-brand-orange">
+
+            <form onsubmit="handleChangeCodeSubmit(event)" class="space-y-4">
+                <!-- Sélecteur visible uniquement pour le Gestionnaire (qui peut modifier son code ou celui d'un livreur) -->
+                <div id="change-code-target-wrapper" class="hidden">
+                    <label for="change-code-target-account" class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+                        Compte à modifier
+                    </label>
+                    <select id="change-code-target-account" class="w-full bg-navy-950 border border-white/15 rounded-xl py-3 px-4 text-sm text-white font-semibold focus:outline-none focus:border-brand-orange">
+                        <!-- Options injectées par JS -->
+                    </select>
                 </div>
+
+                <div id="change-code-old-wrapper">
+                    <label for="change-old-code" class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+                        Code actuel *
+                    </label>
+                    <input type="password" id="change-old-code" placeholder="Saisissez votre code actuel" class="w-full bg-navy-950 border border-white/15 rounded-xl py-3 px-4 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-brand-orange font-mono">
+                </div>
+
+                <div>
+                    <label for="change-new-code" class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+                        Nouveau code (8 caractères minimum) *
+                    </label>
+                    <div class="relative">
+                        <input type="password" id="change-new-code" minlength="8" required placeholder="Minimum 8 caractères" class="w-full bg-navy-950 border border-white/15 rounded-xl py-3 pl-4 pr-11 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-brand-orange font-mono">
+                        <button type="button" onclick="toggleInputVisibility('change-new-code', 'change-eye-icon')" aria-label="Afficher" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white p-1">
+                            <i id="change-eye-icon" class="fa-solid fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="change-confirm-code" class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+                        Confirmer le nouveau code *
+                    </label>
+                    <input type="password" id="change-confirm-code" minlength="8" required placeholder="Répétez le nouveau code" class="w-full bg-navy-950 border border-white/15 rounded-xl py-3 px-4 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-brand-orange font-mono">
+                </div>
+
+                <p id="change-code-error" class="hidden text-xs text-rose-400 font-semibold">
+                    <i class="fa-solid fa-circle-exclamation mr-1"></i><span>Erreur</span>
+                </p>
+
                 <button type="submit" class="w-full py-3.5 px-5 rounded-xl bg-brand-orange hover:bg-brand-hover text-white font-bold text-sm shadow-lg shadow-brand-orange/25 transition-all">
-                    Recevoir le lien de téléchargement
+                    Enregistrer le nouveau code
                 </button>
             </form>
         </div>
@@ -1778,37 +1802,71 @@
             "Bamba Moussa (MAN-9021-CI)"
         ];
 
-        // Codes d'accès personnels (minimum 8 caractères obligatoires)
-        const opsAccounts = {
-            "GESTION2026": {
+        // Profils & Codes d'accès personnalisables (minimum 8 caractères obligatoires)
+        const STORAGE_KEY_ACCOUNTS = 'sinaly_express_ops_profiles_v1';
+
+        const defaultOpsProfiles = [
+            {
+                id: "manager_main",
                 role: "manager",
                 name: "Gestionnaire Principal SINALY EXPRESS",
-                driverProfile: null
+                driverProfile: null,
+                code: "GESTION2026"
             },
-            "ABDOU4892": {
+            {
+                id: "driver_abdou",
                 role: "driver",
                 name: "Abdoulaye Koné",
-                driverProfile: "Abdoulaye Koné (MAN-4892-CI)"
+                driverProfile: "Abdoulaye Koné (MAN-4892-CI)",
+                code: "ABDOU4892"
             },
-            "MARTIAL74": {
+            {
+                id: "driver_martial",
                 role: "driver",
                 name: "Kouassi Martial",
-                driverProfile: "Kouassi Martial (MAN-7410-CI)"
+                driverProfile: "Kouassi Martial (MAN-7410-CI)",
+                code: "MARTIAL74"
             },
-            "SEYDOU310": {
+            {
+                id: "driver_seydou",
                 role: "driver",
                 name: "Traoré Seydou",
-                driverProfile: "Traoré Seydou (MAN-3105-CI)"
+                driverProfile: "Traoré Seydou (MAN-3105-CI)",
+                code: "SEYDOU310"
             },
-            "BAMBA9021": {
+            {
+                id: "driver_bamba",
                 role: "driver",
                 name: "Bamba Moussa",
-                driverProfile: "Bamba Moussa (MAN-9021-CI)"
+                driverProfile: "Bamba Moussa (MAN-9021-CI)",
+                code: "BAMBA9021"
             }
-        };
+        ];
 
+        function loadOpsProfiles() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY_ACCOUNTS);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+                }
+            } catch (e) {
+                // Fallback sur les profils par défaut
+            }
+            return JSON.parse(JSON.stringify(defaultOpsProfiles));
+        }
+
+        function saveOpsProfiles() {
+            try {
+                localStorage.setItem(STORAGE_KEY_ACCOUNTS, JSON.stringify(opsProfiles));
+            } catch (e) {
+                // Ignorer si le stockage local est restreint
+            }
+        }
+
+        let opsProfiles = loadOpsProfiles();
         let currentOpsTab = 'drivers'; // 'drivers' | 'manager'
-        let currentOpsSession = null;  // { code, role, name, driverProfile }
+        let currentOpsSession = null;  // { id, code, role, name, driverProfile }
         let activeClientOrderId = null;
 
         // Stockage partagé des demandes de livraison
@@ -2022,6 +2080,60 @@
             updateOpsAccessVisibility();
         }
 
+        function switchAuthSubtab(subtab) {
+            const btnLogin = document.getElementById('auth-subtab-login');
+            const btnSetup = document.getElementById('auth-subtab-setup');
+            const formLogin = document.getElementById('ops-login-form');
+            const formSetup = document.getElementById('ops-setup-form');
+            const errLogin = document.getElementById('auth-error-msg');
+            const errSetup = document.getElementById('setup-error-msg');
+
+            if (errLogin) errLogin.classList.add('hidden');
+            if (errSetup) errSetup.classList.add('hidden');
+
+            if (subtab === 'login') {
+                btnLogin.className = 'py-2 px-3 rounded-lg text-xs font-bold bg-brand-orange text-white transition-all';
+                btnSetup.className = 'py-2 px-3 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition-all';
+                formLogin.classList.remove('hidden');
+                formSetup.classList.add('hidden');
+            } else {
+                btnSetup.className = 'py-2 px-3 rounded-lg text-xs font-bold bg-brand-orange text-white transition-all';
+                btnLogin.className = 'py-2 px-3 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition-all';
+                formSetup.classList.remove('hidden');
+                formLogin.classList.add('hidden');
+                populateSetupAccountSelect();
+            }
+        }
+
+        function populateSetupAccountSelect() {
+            const selectEl = document.getElementById('setup-account-select');
+            if (!selectEl) return;
+
+            const availableProfiles = currentOpsTab === 'manager'
+                ? opsProfiles.filter(p => p.role === 'manager')
+                : opsProfiles;
+
+            selectEl.innerHTML = availableProfiles.map(p => `
+                <option value="${p.id}">${p.role === 'manager' ? '🛡️ ' + p.name : '🏍️ ' + p.driverProfile}</option>
+            `).join('');
+        }
+
+        function renderAuthAccountsHint() {
+            const hintEl = document.getElementById('auth-accounts-hint');
+            if (!hintEl) return;
+
+            const filtered = currentOpsTab === 'manager'
+                ? opsProfiles.filter(p => p.role === 'manager')
+                : opsProfiles;
+
+            hintEl.innerHTML = `
+                <div class="font-bold text-slate-300 mb-1"><i class="fa-solid fa-circle-info text-brand-orange mr-1"></i>Codes actifs actuels (modifiables librement en 8+ caractères) :</div>
+                ${filtered.map(p => `
+                    <div>• <strong>${p.role === 'manager' ? 'Gestionnaire' : p.name} :</strong> <code class="bg-navy-950 px-2 py-0.5 rounded ${p.role === 'manager' ? 'text-emerald-400' : 'text-brand-orange'} select-all">${p.code}</code></div>
+                `).join('')}
+            `;
+        }
+
         function updateOpsAccessVisibility() {
             const authGate = document.getElementById('ops-auth-gate');
             const panelDrivers = document.getElementById('ops-panel-drivers');
@@ -2032,6 +2144,8 @@
             const errMsg = document.getElementById('auth-error-msg');
 
             if (errMsg) errMsg.classList.add('hidden');
+            populateSetupAccountSelect();
+            renderAuthAccountsHint();
 
             if (currentOpsTab === 'drivers') {
                 const hasDriverAccess = currentOpsSession && (currentOpsSession.role === 'driver' || currentOpsSession.role === 'manager');
@@ -2060,7 +2174,7 @@
                     authGate.classList.remove('hidden');
                     gateIcon.className = 'fa-solid fa-motorcycle';
                     gateTitle.textContent = 'Connexion Espace Livreurs';
-                    gateDesc.innerHTML = 'Cet espace est réservé aux <strong>livreurs agréés</strong> et au <strong>gestionnaire</strong>. Saisissez votre code personnel de <strong>8 caractères minimum</strong> pour accéder aux demandes en attente.';
+                    gateDesc.innerHTML = 'Cet espace est réservé aux <strong>livreurs agréés</strong> et au <strong>gestionnaire</strong>. Entrez votre code ou choisissez votre propre code de <strong>8 caractères minimum</strong>.';
                 }
             } else {
                 const hasManagerAccess = currentOpsSession && currentOpsSession.role === 'manager';
@@ -2074,7 +2188,7 @@
                     authGate.classList.remove('hidden');
                     gateIcon.className = 'fa-solid fa-user-shield';
                     gateTitle.textContent = 'Connexion Espace Gestionnaire';
-                    gateDesc.innerHTML = 'Accès strictement réservé au <strong>Gestionnaire SINALY EXPRESS</strong>. Saisissez le code administrateur de <strong>8 caractères minimum</strong> pour consulter l\'énumérateur financier.';
+                    gateDesc.innerHTML = 'Accès strictement réservé au <strong>Gestionnaire SINALY EXPRESS</strong>. Entrez votre code ou définissez votre code administrateur (<strong>8 caractères minimum</strong>).';
                 }
             }
         }
@@ -2083,7 +2197,7 @@
             e.preventDefault();
             const codeInput = document.getElementById('ops-access-code');
             const errMsg = document.getElementById('auth-error-msg');
-            const rawCode = (codeInput.value || '').trim().toUpperCase();
+            const rawCode = (codeInput.value || '').trim();
 
             if (rawCode.length < 8) {
                 errMsg.querySelector('span').textContent = 'Le code de connexion doit contenir au moins 8 caractères.';
@@ -2091,9 +2205,9 @@
                 return;
             }
 
-            const account = opsAccounts[rawCode];
+            const account = opsProfiles.find(p => p.code.toLowerCase() === rawCode.toLowerCase());
             if (!account) {
-                errMsg.querySelector('span').textContent = 'Code de connexion non reconnu. Vérifiez votre code personnel.';
+                errMsg.querySelector('span').textContent = 'Code de connexion non reconnu. Vérifiez votre code ou cliquez sur « Choisir / Créer mon code ».';
                 errMsg.classList.remove('hidden');
                 return;
             }
@@ -2104,12 +2218,7 @@
                 return;
             }
 
-            currentOpsSession = {
-                code: rawCode,
-                role: account.role,
-                name: account.name,
-                driverProfile: account.driverProfile
-            };
+            currentOpsSession = { ...account };
 
             codeInput.value = '';
             errMsg.classList.add('hidden');
@@ -2118,15 +2227,154 @@
             showToast(`Bienvenue ${account.name} ! Espace déverrouillé.`, 'success');
         }
 
+        function handleInitialCodeChoice(e) {
+            e.preventDefault();
+            const accountId = document.getElementById('setup-account-select').value;
+            const currentCodeInput = (document.getElementById('setup-current-code').value || '').trim();
+            const newCode = (document.getElementById('setup-new-code').value || '').trim();
+            const confirmCode = (document.getElementById('setup-confirm-code').value || '').trim();
+            const errMsg = document.getElementById('setup-error-msg');
+
+            const profile = opsProfiles.find(p => p.id === accountId);
+            if (!profile) return;
+
+            if (currentCodeInput && currentCodeInput.toLowerCase() !== profile.code.toLowerCase()) {
+                errMsg.querySelector('span').textContent = 'Le code actuel saisi est incorrect.';
+                errMsg.classList.remove('hidden');
+                return;
+            }
+
+            if (newCode.length < 8) {
+                errMsg.querySelector('span').textContent = 'Le nouveau code doit contenir au moins 8 caractères.';
+                errMsg.classList.remove('hidden');
+                return;
+            }
+
+            if (newCode !== confirmCode) {
+                errMsg.querySelector('span').textContent = 'La confirmation ne correspond pas au nouveau code.';
+                errMsg.classList.remove('hidden');
+                return;
+            }
+
+            const codeAlreadyTaken = opsProfiles.some(p => p.id !== profile.id && p.code.toLowerCase() === newCode.toLowerCase());
+            if (codeAlreadyTaken) {
+                errMsg.querySelector('span').textContent = 'Ce code est déjà utilisé par un autre compte. Choisissez un code unique.';
+                errMsg.classList.remove('hidden');
+                return;
+            }
+
+            profile.code = newCode;
+            saveOpsProfiles();
+
+            document.getElementById('setup-current-code').value = '';
+            document.getElementById('setup-new-code').value = '';
+            document.getElementById('setup-confirm-code').value = '';
+            errMsg.classList.add('hidden');
+
+            currentOpsSession = { ...profile };
+            switchAuthSubtab('login');
+            updateOpsAccessVisibility();
+            renderAllDeliverySpaces();
+            showToast(`Votre nouveau code personnel a été enregistré et votre session est ouverte !`, 'success');
+        }
+
+        function openChangeCodeModal() {
+            if (!currentOpsSession) return;
+            const modal = document.getElementById('change-code-modal');
+            const targetWrapper = document.getElementById('change-code-target-wrapper');
+            const targetSelect = document.getElementById('change-code-target-account');
+            const oldWrapper = document.getElementById('change-code-old-wrapper');
+            const errEl = document.getElementById('change-code-error');
+
+            if (errEl) errEl.classList.add('hidden');
+            document.getElementById('change-old-code').value = '';
+            document.getElementById('change-new-code').value = '';
+            document.getElementById('change-confirm-code').value = '';
+
+            if (currentOpsSession.role === 'manager') {
+                targetWrapper.classList.remove('hidden');
+                oldWrapper.classList.add('hidden');
+                targetSelect.innerHTML = opsProfiles.map(p => `
+                    <option value="${p.id}">${p.role === 'manager' ? '🛡️ Mon compte Gestionnaire' : '🏍️ Livreur : ' + p.driverProfile}</option>
+                `).join('');
+            } else {
+                targetWrapper.classList.add('hidden');
+                oldWrapper.classList.remove('hidden');
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeChangeCodeModal() {
+            const modal = document.getElementById('change-code-modal');
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function handleChangeCodeSubmit(e) {
+            e.preventDefault();
+            if (!currentOpsSession) return;
+
+            const errEl = document.getElementById('change-code-error');
+            const oldCode = (document.getElementById('change-old-code').value || '').trim();
+            const newCode = (document.getElementById('change-new-code').value || '').trim();
+            const confirmCode = (document.getElementById('change-confirm-code').value || '').trim();
+
+            const targetId = currentOpsSession.role === 'manager'
+                ? document.getElementById('change-code-target-account').value
+                : currentOpsSession.id;
+
+            const targetProfile = opsProfiles.find(p => p.id === targetId);
+            if (!targetProfile) return;
+
+            if (currentOpsSession.role !== 'manager' && oldCode.toLowerCase() !== targetProfile.code.toLowerCase()) {
+                errEl.querySelector('span').textContent = 'Votre code actuel est incorrect.';
+                errEl.classList.remove('hidden');
+                return;
+            }
+
+            if (newCode.length < 8) {
+                errEl.querySelector('span').textContent = 'Le nouveau code doit comporter au moins 8 caractères.';
+                errEl.classList.remove('hidden');
+                return;
+            }
+
+            if (newCode !== confirmCode) {
+                errEl.querySelector('span').textContent = 'Les deux nouveaux codes saisis ne sont pas identiques.';
+                errEl.classList.remove('hidden');
+                return;
+            }
+
+            const duplicate = opsProfiles.some(p => p.id !== targetProfile.id && p.code.toLowerCase() === newCode.toLowerCase());
+            if (duplicate) {
+                errEl.querySelector('span').textContent = 'Ce code est déjà attribué à un autre profil.';
+                errEl.classList.remove('hidden');
+                return;
+            }
+
+            targetProfile.code = newCode;
+            saveOpsProfiles();
+
+            if (currentOpsSession.id === targetProfile.id) {
+                currentOpsSession.code = newCode;
+            }
+
+            renderAuthAccountsHint();
+            closeChangeCodeModal();
+            showToast(`Code de connexion mis à jour avec succès pour ${targetProfile.name} !`, 'success');
+        }
+
         function logoutOpsSession() {
             currentOpsSession = null;
             updateOpsAccessVisibility();
             showToast('Session verrouillée avec succès.', 'info');
         }
 
-        function toggleAuthCodeVisibility() {
-            const input = document.getElementById('ops-access-code');
-            const icon = document.getElementById('auth-eye-icon');
+        function toggleInputVisibility(inputId, iconId) {
+            const input = document.getElementById(inputId);
+            const icon = document.getElementById(iconId);
             if (!input || !icon) return;
             if (input.type === 'password') {
                 input.type = 'text';
