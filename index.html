@@ -179,17 +179,17 @@
 
                     <!-- Badges Stores -->
                     <div class="pt-4 flex flex-wrap items-center justify-center lg:justify-start gap-4">
-                        <button onclick="showToast('Ouverture de SINALY EXPRESS sur Google Play Store...', 'info')" class="flex items-center gap-3 bg-navy-950/80 hover:bg-navy-800 border border-white/15 px-4 py-2.5 rounded-xl transition-all group">
+                        <button onclick="openDownloadAlertModal('Android / Google Play')" class="flex items-center gap-3 bg-navy-950/80 hover:bg-navy-800 border border-white/15 px-4 py-2.5 rounded-xl transition-all group">
                             <i class="fa-brands fa-google-play text-2xl text-brand-orange group-hover:scale-110 transition-transform"></i>
                             <div class="text-left">
-                                <div class="text-[10px] uppercase tracking-wider text-slate-400">Disponible sur</div>
+                                <div class="text-[10px] uppercase tracking-wider text-slate-400">Bientôt sur</div>
                                 <div class="text-sm font-bold text-white leading-tight">Google Play</div>
                             </div>
                         </button>
-                        <button onclick="showToast('Ouverture de SINALY EXPRESS sur Apple App Store...', 'info')" class="flex items-center gap-3 bg-navy-950/80 hover:bg-navy-800 border border-white/15 px-4 py-2.5 rounded-xl transition-all group">
+                        <button onclick="openDownloadAlertModal('iOS / Apple App Store')" class="flex items-center gap-3 bg-navy-950/80 hover:bg-navy-800 border border-white/15 px-4 py-2.5 rounded-xl transition-all group">
                             <i class="fa-brands fa-apple text-2xl text-white group-hover:scale-110 transition-transform"></i>
                             <div class="text-left">
-                                <div class="text-[10px] uppercase tracking-wider text-slate-400">Télécharger dans</div>
+                                <div class="text-[10px] uppercase tracking-wider text-slate-400">Bientôt dans</div>
                                 <div class="text-sm font-bold text-white leading-tight">l'App Store</div>
                             </div>
                         </button>
@@ -978,32 +978,35 @@
                 
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center relative z-10">
                     <div class="lg:col-span-7 space-y-5 text-center lg:text-left">
-                        <span class="inline-block px-3.5 py-1 rounded-full bg-brand-orange text-white font-bold text-xs uppercase tracking-wider">
-                            Android & iOS
+                        <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-brand-orange text-white font-bold text-xs uppercase tracking-wider">
+                            <span class="w-2 h-2 rounded-full bg-white animate-ping"></span>
+                            <span>Lancement officiel à Man • Android & iOS</span>
                         </span>
                         <h2 class="font-display font-extrabold text-3xl sm:text-4xl lg:text-5xl leading-tight">
-                            Téléchargez SINALY EXPRESS dès maintenant !
+                            Soyez parmi les premiers à télécharger SINALY EXPRESS !
                         </h2>
                         <p class="text-slate-300 text-base sm:text-lg max-w-2xl mx-auto lg:mx-0">
-                            Simplifiez vos livraisons au quotidien. Disponible gratuitement pour les clients et les coursiers partenaires sur Google Play Store et Apple App Store.
+                            L'application mobile est en cours de finalisation pour la ville de Man. Laissez votre numéro WhatsApp pour recevoir le lien de téléchargement direct (Google Play & App Store) dès l'ouverture.
                         </p>
                         
-                        <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-3">
-                            <button onclick="showToast('Téléchargement de SINALY EXPRESS (Android) lancé.', 'success')" class="w-full sm:w-auto flex items-center justify-center gap-3.5 bg-brand-orange hover:bg-brand-hover text-white px-6 py-4 rounded-2xl font-bold shadow-lg shadow-brand-orange/30 transition-all hover:-translate-y-0.5">
-                                <i class="fa-brands fa-google-play text-2xl"></i>
-                                <div class="text-left">
-                                    <div class="text-[11px] uppercase opacity-90">Obtenir sur</div>
-                                    <div class="text-base leading-tight">Google Play Store</div>
+                        <!-- Formulaire d'alerte WhatsApp pour le téléchargement -->
+                        <form onsubmit="handleEarlyAccessSubmit(event)" class="bg-navy-950/80 backdrop-blur-md border border-white/15 p-3 sm:p-4 rounded-2xl max-w-xl mx-auto lg:mx-0">
+                            <div class="flex flex-col sm:flex-row gap-3">
+                                <div class="relative flex-1">
+                                    <i class="fa-brands fa-whatsapp absolute left-4 top-1/2 -translate-y-1/2 text-emerald-400 text-lg"></i>
+                                    <input type="tel" id="early-access-phone" required placeholder="Votre numéro WhatsApp (ex: 07 00 00 00 00)" class="w-full bg-navy-900 border border-white/15 rounded-xl py-3.5 pl-11 pr-4 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-brand-orange">
                                 </div>
-                            </button>
-                            <button onclick="showToast('Redirection vers SINALY EXPRESS sur l\'App Store iOS.', 'success')" class="w-full sm:w-auto flex items-center justify-center gap-3.5 bg-white hover:bg-slate-100 text-navy-900 px-6 py-4 rounded-2xl font-bold shadow-lg transition-all hover:-translate-y-0.5">
-                                <i class="fa-brands fa-apple text-2xl"></i>
-                                <div class="text-left">
-                                    <div class="text-[11px] uppercase text-slate-500">Télécharger sur</div>
-                                    <div class="text-base leading-tight">Apple App Store</div>
-                                </div>
-                            </button>
-                        </div>
+                                <button type="submit" class="bg-brand-orange hover:bg-brand-hover text-white font-bold text-sm px-6 py-3.5 rounded-xl shadow-lg shadow-brand-orange/30 transition-all whitespace-nowrap flex items-center justify-center gap-2">
+                                    <i class="fa-solid fa-bell"></i>
+                                    <span>M'alerter au lancement</span>
+                                </button>
+                            </div>
+                            <div class="flex flex-wrap items-center justify-center lg:justify-start gap-4 mt-3 text-[11px] text-slate-400">
+                                <span><i class="fa-brands fa-google-play text-brand-orange mr-1"></i>Lien APK / Play Store</span>
+                                <span><i class="fa-brands fa-apple text-white mr-1"></i>Lien App Store iOS</span>
+                                <span class="text-emerald-400 font-semibold"><i class="fa-solid fa-gift mr-1"></i>1ère livraison offerte aux inscrits à Man</span>
+                            </div>
+                        </form>
                     </div>
 
                     <div class="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-4">
@@ -1179,6 +1182,33 @@
                     Fermer
                 </button>
             </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODALE ALERTE TÉLÉCHARGEMENT STORES ==================== -->
+    <div id="download-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-navy-950/80 backdrop-blur-sm p-4">
+        <div class="bg-navy-900 border border-white/15 text-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl relative">
+            <button onclick="closeDownloadAlertModal()" aria-label="Fermer" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-navy-800 hover:bg-navy-700 text-slate-300 flex items-center justify-center">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <div class="w-12 h-12 rounded-2xl bg-brand-orange/20 text-brand-orange flex items-center justify-center text-2xl mb-4">
+                <i class="fa-solid fa-mobile-screen-button"></i>
+            </div>
+            <h3 class="font-display font-extrabold text-xl text-white mb-2">
+                Téléchargement <span id="download-platform-name" class="text-brand-orange">Mobile</span>
+            </h3>
+            <p class="text-sm text-slate-300 leading-relaxed mb-5">
+                L'application <strong>SINALY EXPRESS</strong> est en cours de déploiement pour la ville de Man. Inscrivez votre numéro WhatsApp pour recevoir le lien officiel dès sa mise en ligne.
+            </p>
+            <form onsubmit="handleModalDownloadSubmit(event)" class="space-y-3">
+                <div class="relative">
+                    <i class="fa-brands fa-whatsapp absolute left-4 top-1/2 -translate-y-1/2 text-emerald-400 text-lg"></i>
+                    <input type="tel" required placeholder="Votre numéro WhatsApp à Man" class="w-full bg-navy-800 border border-white/15 rounded-xl py-3.5 pl-11 pr-4 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-brand-orange">
+                </div>
+                <button type="submit" class="w-full py-3.5 px-5 rounded-xl bg-brand-orange hover:bg-brand-hover text-white font-bold text-sm shadow-lg shadow-brand-orange/25 transition-all">
+                    Recevoir le lien de téléchargement
+                </button>
+            </form>
         </div>
     </div>
 
@@ -1476,6 +1506,35 @@
             const modal = document.getElementById('legal-modal');
             modal.classList.add('hidden');
             modal.classList.remove('flex');
+        }
+
+        // --- 6B. ACCÈS ANTICIPÉ & ALERTE TÉLÉCHARGEMENT ---
+        function openDownloadAlertModal(platform) {
+            const modal = document.getElementById('download-modal');
+            document.getElementById('download-platform-name').textContent = platform;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeDownloadAlertModal() {
+            const modal = document.getElementById('download-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function handleEarlyAccessSubmit(event) {
+            event.preventDefault();
+            const phoneInput = document.getElementById('early-access-phone');
+            const phoneVal = phoneInput ? phoneInput.value : '';
+            event.target.reset();
+            showToast(`Parfait ! Le lien SINALY EXPRESS sera envoyé au ${phoneVal} dès le lancement à Man.`, 'success');
+        }
+
+        function handleModalDownloadSubmit(event) {
+            event.preventDefault();
+            event.target.reset();
+            closeDownloadAlertModal();
+            showToast('Inscription enregistrée ! Vous recevrez le lien officiel sur WhatsApp dès la sortie.', 'success');
         }
 
         // --- 7. NOTIFICATION TOAST ---
