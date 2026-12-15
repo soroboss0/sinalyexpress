@@ -642,6 +642,66 @@
                         </div>
                     </div>
                 </div>
+
+                <!-- Panneau Carte & Suivi Temps Réel (Droite) -->
+                <div class="lg:col-span-7 bg-navy-800 border border-white/10 rounded-3xl p-6 sm:p-8 flex flex-col justify-between shadow-xl">
+                    <!-- En-tête de la carte -->
+                    <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-white/10">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
+                                <span id="tracking-step-counter" class="text-xs font-bold uppercase tracking-wider text-brand-orange">Suivi GPS Prêt</span>
+                            </div>
+                            <h3 id="tracking-status-headline" class="font-display font-bold text-base sm:text-lg text-white mt-1">
+                                Sélectionnez votre trajet à Man pour lancer l'aperçu GPS
+                            </h3>
+                        </div>
+                        <div class="bg-navy-950 border border-white/10 px-3.5 py-2 rounded-xl text-right">
+                            <div class="text-[10px] uppercase tracking-wider text-slate-400">Code Remise PIN</div>
+                            <div id="sim-pin-code" class="font-mono font-extrabold text-sm text-brand-orange">4829</div>
+                        </div>
+                    </div>
+
+                    <!-- Carte Interactive Simulée de Man -->
+                    <div class="relative my-5 h-72 sm:h-80 rounded-2xl map-grid border border-white/10 overflow-hidden p-4 flex flex-col justify-between">
+                        <!-- Tracé itinéraire SVG -->
+                        <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 600 320" preserveAspectRatio="none">
+                            <path d="M 90 245 Q 240 210 320 155 T 505 75" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="8" stroke-linecap="round"/>
+                            <path d="M 90 245 Q 240 210 320 155 T 505 75" fill="none" stroke="#FF6B00" stroke-width="4" stroke-linecap="round" class="route-dash"/>
+                        </svg>
+
+                        <!-- Badge Destination (Haut Droite) -->
+                        <div class="self-end bg-navy-950/90 backdrop-blur-md border border-brand-orange/40 px-3.5 py-2 rounded-xl shadow-lg max-w-[85%] z-10">
+                            <div class="text-[10px] font-bold uppercase tracking-wider text-brand-orange flex items-center gap-1.5">
+                                <i class="fa-solid fa-flag-checkered"></i>
+                                <span>Destination</span>
+                            </div>
+                            <div id="map-dest-text" class="text-xs font-semibold text-white truncate mt-0.5">Man — Quartier Libreville</div>
+                        </div>
+
+                        <!-- Marqueur Mobile du Livreur -->
+                        <div id="sim-courier-marker" style="left: 22%; top: 68%;" class="absolute -translate-x-1/2 -translate-y-1/2 transition-all duration-1000 ease-in-out z-20 flex flex-col items-center">
+                            <div id="courier-bubble-text" class="mb-1.5 px-2.5 py-1 rounded-lg bg-navy-950/95 border border-white/15 text-[11px] font-bold text-white whitespace-nowrap shadow-lg">
+                                Coursier prêt à Man
+                            </div>
+                            <div class="w-11 h-11 rounded-full bg-brand-orange text-white flex items-center justify-center shadow-xl shadow-brand-orange/50 ring-4 ring-brand-orange/30">
+                                <i class="fa-solid fa-motorcycle text-base"></i>
+                            </div>
+                        </div>
+
+                        <!-- Badge Point de Départ (Bas Gauche) -->
+                        <div class="self-start bg-navy-950/90 backdrop-blur-md border border-emerald-400/40 px-3.5 py-2 rounded-xl shadow-lg max-w-[85%] z-10">
+                            <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
+                                <i class="fa-solid fa-location-dot"></i>
+                                <span id="map-orig-badge">Point de retrait</span>
+                            </div>
+                            <div id="map-orig-text" class="text-xs font-semibold text-white truncate mt-0.5">Man — Quartier Commerce</div>
+                        </div>
+                    </div>
+
+                    <!-- Barre de progression des 6 étapes -->
+                    <div class="space-y-2.5">
+                        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Étapes de livraison en temps réel</div>
                         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2" id="tracking-steps-grid">
                             <div data-step="0" class="step-pill p-2.5 rounded-xl bg-brand-orange/20 border border-brand-orange text-white text-[11px] font-semibold flex items-center gap-2">
                                 <i class="fa-solid fa-magnifying-glass text-brand-orange"></i>
@@ -693,42 +753,96 @@
                 <!-- Sélecteur de vue : Espace Livreurs vs Espace Gestionnaire -->
                 <div class="inline-flex flex-wrap justify-center gap-2 bg-white p-2 rounded-2xl border border-slate-200 shadow-sm mt-8">
                     <button type="button" id="ops-tab-drivers" onclick="switchOpsTab('drivers')" class="px-6 py-3 rounded-xl font-bold text-sm bg-navy-900 text-white shadow transition-all flex items-center gap-2">
-                        <i class="fa-solid fa-motorcycle text-brand-orange"></i>
+                        <i class="fa-solid fa-lock text-brand-orange"></i>
                         <span>Espace Livreurs (En attente)</span>
                         <span id="badge-pending-count" class="ml-1 px-2 py-0.5 text-xs rounded-full bg-brand-orange text-white">0</span>
                     </button>
                     <button type="button" id="ops-tab-manager" onclick="switchOpsTab('manager')" class="px-6 py-3 rounded-xl font-bold text-sm text-slate-600 hover:text-navy-900 transition-all flex items-center gap-2">
-                        <i class="fa-solid fa-chart-pie text-brand-orange"></i>
+                        <i class="fa-solid fa-shield-halved text-brand-orange"></i>
                         <span>Espace Gestionnaire (Énumérateur)</span>
                         <span id="badge-validated-count" class="ml-1 px-2 py-0.5 text-xs rounded-full bg-emerald-600 text-white">0</span>
                     </button>
                 </div>
             </div>
 
+            <!-- ==================== ÉCRAN DE CONNEXION SÉCURISÉE (CODE >= 8 CARACTÈRES) ==================== -->
+            <div id="ops-auth-gate" class="max-w-lg mx-auto bg-navy-900 text-white rounded-3xl p-6 sm:p-8 shadow-2xl border border-white/10">
+                <div class="flex items-center gap-3 mb-4">
+                    <div class="w-12 h-12 rounded-2xl bg-brand-orange/20 text-brand-orange flex items-center justify-center text-xl shrink-0">
+                        <i id="auth-gate-icon" class="fa-solid fa-key"></i>
+                    </div>
+                    <div>
+                        <span id="auth-gate-badge" class="text-[11px] font-bold uppercase tracking-wider text-brand-orange">Accès restreint • Code obligatoire</span>
+                        <h3 id="auth-gate-title" class="font-display font-extrabold text-xl">Connexion Espace Livreurs</h3>
+                    </div>
+                </div>
+
+                <p id="auth-gate-desc" class="text-xs sm:text-sm text-slate-300 leading-relaxed mb-5">
+                    Cet espace est réservé aux <strong>livreurs agréés</strong> et au <strong>gestionnaire</strong>. Saisissez votre code personnel de <strong>8 caractères minimum</strong> pour accéder aux demandes en attente.
+                </p>
+
+                <form onsubmit="handleOpsLogin(event)" class="space-y-4">
+                    <div>
+                        <label for="ops-access-code" class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+                            Code de connexion (8 caractères min.) *
+                        </label>
+                        <div class="relative">
+                            <i class="fa-solid fa-lock absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                            <input type="password" id="ops-access-code" minlength="8" required placeholder="Entrez votre code (min. 8 caractères)" class="w-full bg-navy-950 border border-white/15 rounded-xl py-3.5 pl-11 pr-12 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-brand-orange font-mono tracking-wider">
+                            <button type="button" onclick="toggleAuthCodeVisibility()" aria-label="Afficher ou masquer le code" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white p-1">
+                                <i id="auth-eye-icon" class="fa-solid fa-eye"></i>
+                            </button>
+                        </div>
+                        <p id="auth-error-msg" class="hidden text-xs text-rose-400 font-semibold mt-2">
+                            <i class="fa-solid fa-circle-exclamation mr-1"></i><span>Code invalide ou accès non autorisé.</span>
+                        </p>
+                    </div>
+
+                    <button type="submit" class="w-full py-3.5 px-5 rounded-xl bg-brand-orange hover:bg-brand-hover text-white font-bold text-sm shadow-lg shadow-brand-orange/25 transition-all flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-unlock-keyhole"></i>
+                        <span>Déverrouiller l'espace</span>
+                    </button>
+                </form>
+
+                <!-- Aide-mémoire des codes de démonstration (pour vos tests) -->
+                <div class="mt-6 pt-4 border-t border-white/10 text-[11px] text-slate-400 space-y-1.5">
+                    <div class="font-bold text-slate-300"><i class="fa-solid fa-circle-info text-brand-orange mr-1"></i>Codes de connexion configurés (8+ caractères) :</div>
+                    <div>• <strong>Gestionnaire (Accès total) :</strong> <code class="bg-navy-950 px-2 py-0.5 rounded text-emerald-400 select-all">GESTION2026</code></div>
+                    <div>• <strong>Abdoulaye Koné (Livreur) :</strong> <code class="bg-navy-950 px-2 py-0.5 rounded text-brand-orange select-all">ABDOU4892</code></div>
+                    <div>• <strong>Kouassi Martial (Livreur) :</strong> <code class="bg-navy-950 px-2 py-0.5 rounded text-brand-orange select-all">MARTIAL74</code></div>
+                    <div>• <strong>Traoré Seydou (Livreur) :</strong> <code class="bg-navy-950 px-2 py-0.5 rounded text-brand-orange select-all">SEYDOU310</code></div>
+                    <div>• <strong>Bamba Moussa (Livreur) :</strong> <code class="bg-navy-950 px-2 py-0.5 rounded text-brand-orange select-all">BAMBA9021</code></div>
+                </div>
+            </div>
+
             <!-- ==================== VUE 1 : ESPACE LIVREURS (DEMANDES EN ATTENTE & EN COURS) ==================== -->
-            <div id="ops-panel-drivers" class="space-y-8">
-                <!-- Barre d'identification du livreur actif -->
+            <div id="ops-panel-drivers" class="hidden space-y-8">
+                <!-- Barre d'identification de la session connectée -->
                 <div class="bg-navy-900 text-white rounded-3xl p-6 sm:p-8 shadow-xl flex flex-col lg:flex-row items-center justify-between gap-6">
                     <div class="space-y-1 text-center lg:text-left">
-                        <div class="text-xs font-bold uppercase tracking-wider text-brand-orange">Session Livreur Connecté</div>
-                        <h3 class="font-display font-extrabold text-xl">Sélectionnez votre profil livreur pour accepter une course</h3>
-                        <p class="text-xs text-slate-400">Dès que vous cliquez sur « Accepter la livraison », le client reçoit immédiatement une notification avec votre nom et votre numéro.</p>
+                        <div class="flex flex-wrap items-center justify-center lg:justify-start gap-2">
+                            <span id="driver-session-role-badge" class="text-xs font-bold uppercase tracking-wider text-brand-orange">Session Livreur Authentifiée</span>
+                            <span class="text-xs text-slate-500">•</span>
+                            <span id="driver-session-user-label" class="text-xs font-bold text-emerald-400">Abdoulaye Koné (MAN-4892-CI)</span>
+                        </div>
+                        <h3 class="font-display font-extrabold text-xl">Demandes de livraison disponibles à Man</h3>
+                        <p class="text-xs text-slate-400">Dès que vous cliquez sur « Accepter la livraison », le client reçoit immédiatement une notification avec l'identité du coursier.</p>
                     </div>
 
                     <div class="flex flex-col sm:flex-row items-center gap-3 w-full lg:w-auto">
                         <div class="w-full sm:w-72">
-                            <label for="active-driver-select" class="block text-[11px] font-semibold text-slate-400 mb-1">Livreur actif :</label>
-                            <select id="active-driver-select" class="w-full bg-navy-800 border border-white/15 rounded-xl px-4 py-3 text-sm text-white font-semibold focus:outline-none focus:border-brand-orange">
+                            <label for="active-driver-select" class="block text-[11px] font-semibold text-slate-400 mb-1">Livreur attribué :</label>
+                            <select id="active-driver-select" class="w-full bg-navy-800 border border-white/15 rounded-xl px-4 py-3 text-sm text-white font-semibold focus:outline-none focus:border-brand-orange disabled:opacity-75 disabled:cursor-not-allowed">
                                 <option value="Abdoulaye Koné (MAN-4892-CI)">Abdoulaye Koné • Moto (MAN-4892-CI)</option>
                                 <option value="Kouassi Martial (MAN-7410-CI)">Kouassi Martial • Moto (MAN-7410-CI)</option>
                                 <option value="Traoré Seydou (MAN-3105-CI)">Traoré Seydou • Moto (MAN-3105-CI)</option>
                                 <option value="Bamba Moussa (MAN-9021-CI)">Bamba Moussa • Tricycle (MAN-9021-CI)</option>
                             </select>
                         </div>
-                        <div class="flex items-center gap-2 bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 px-4 py-3 rounded-xl text-xs font-bold self-end">
-                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                            <span>Statut : En ligne à Man</span>
-                        </div>
+                        <button type="button" onclick="logoutOpsSession()" class="w-full sm:w-auto flex items-center justify-center gap-2 bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 px-4 py-3 rounded-xl text-xs font-bold self-end transition-colors">
+                            <i class="fa-solid fa-right-from-bracket"></i>
+                            <span>Déconnexion</span>
+                        </button>
                     </div>
                 </div>
 
@@ -768,6 +882,23 @@
 
             <!-- ==================== VUE 2 : ESPACE GESTIONNAIRE (ÉNUMÉRATEUR & BILAN FINANCIER) ==================== -->
             <div id="ops-panel-manager" class="hidden space-y-8">
+                <!-- En-tête de session Gestionnaire + Bouton Déconnexion -->
+                <div class="bg-navy-900 text-white rounded-3xl p-5 sm:p-6 shadow-lg flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-lg">
+                            <i class="fa-solid fa-user-shield"></i>
+                        </div>
+                        <div>
+                            <div class="text-xs font-bold uppercase tracking-wider text-emerald-400">Session Gestionnaire Vérifiée</div>
+                            <div class="text-sm font-bold text-white">Supervision complète & Énumérateur financier — Man</div>
+                        </div>
+                    </div>
+                    <button type="button" onclick="logoutOpsSession()" class="w-full sm:w-auto flex items-center justify-center gap-2 bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 px-4 py-2.5 rounded-xl text-xs font-bold transition-colors">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                        <span>Verrouiller / Déconnexion</span>
+                    </button>
+                </div>
+
                 <!-- Compteurs Globaux (Énumérateur) -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
                     <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm">
@@ -1502,37 +1633,37 @@
             if (mode === 'colis') {
                 btnColis.className = 'py-3 px-4 rounded-xl font-bold text-sm bg-brand-orange text-white shadow-md transition-all flex items-center justify-center gap-2';
                 btnRepas.className = 'py-3 px-4 rounded-xl font-bold text-sm text-slate-400 hover:text-white transition-all flex items-center justify-center gap-2';
-                optColis.classList.remove('hidden');
-                optRepas.classList.add('hidden');
-                originLabel.textContent = '2. Point de retrait (Expéditeur)';
-                mapOrigBadge.textContent = 'Point de retrait';
+                if (optColis) optColis.classList.remove('hidden');
+                if (optRepas) optRepas.classList.add('hidden');
+                if (originLabel) originLabel.textContent = '2. Point de retrait (Expéditeur)';
+                if (mapOrigBadge) mapOrigBadge.textContent = 'Point de retrait';
             } else {
                 btnRepas.className = 'py-3 px-4 rounded-xl font-bold text-sm bg-brand-orange text-white shadow-md transition-all flex items-center justify-center gap-2';
                 btnColis.className = 'py-3 px-4 rounded-xl font-bold text-sm text-slate-400 hover:text-white transition-all flex items-center justify-center gap-2';
-                optRepas.classList.remove('hidden');
-                optColis.classList.add('hidden');
-                originLabel.textContent = '2. Restaurant ou Maquis partenaire';
-                mapOrigBadge.textContent = 'Restaurant partenaire';
+                if (optRepas) optRepas.classList.remove('hidden');
+                if (optColis) optColis.classList.add('hidden');
+                if (originLabel) originLabel.textContent = '2. Restaurant ou Maquis partenaire';
+                if (mapOrigBadge) mapOrigBadge.textContent = 'Restaurant partenaire';
             }
 
             const originSelect = document.getElementById('sim-origin');
             if (originSelect) {
                 originSelect.innerHTML = '';
-                originOptions[mode].forEach(item => {
-                    const opt = document.createElement('option');
-                    opt.value = item.value;
-                    opt.textContent = item.label;
-                    opt.dataset.lat = item.lat;
-                    opt.dataset.lng = item.lng;
-                    originSelect.appendChild(opt);
+                originOptions[mode].forEach(opt => {
+                    const optionEl = document.createElement('option');
+                    optionEl.value = opt.value;
+                    optionEl.textContent = opt.label;
+                    optionEl.dataset.lat = opt.lat;
+                    optionEl.dataset.lng = opt.lng;
+                    originSelect.appendChild(optionEl);
                 });
             }
 
             calculateSimulation();
         }
 
-        function selectPackageSize(size, packagePrice) {
-            selectedPackagePrice = packagePrice;
+        function selectPackageSize(size, price) {
+            selectedPackagePrice = price;
             document.querySelectorAll('.pkg-btn').forEach(btn => {
                 if (btn.dataset.size === size) {
                     btn.className = 'pkg-btn py-2.5 px-2 rounded-xl border border-brand-orange bg-brand-orange/20 text-white text-xs font-bold text-center transition-all';
@@ -1551,90 +1682,645 @@
             const origOpt = originSelect.options[originSelect.selectedIndex];
             const destOpt = destSelect.options[destSelect.selectedIndex];
 
-            document.getElementById('map-orig-text').textContent = origOpt.textContent;
-            document.getElementById('map-dest-text').textContent = destOpt.textContent;
+            const mapOrigText = document.getElementById('map-orig-text');
+            const mapDestText = document.getElementById('map-dest-text');
+            if (mapOrigText) mapOrigText.textContent = origOpt.textContent;
+            if (mapDestText) mapDestText.textContent = destOpt.textContent;
 
             const lat1 = parseFloat(origOpt.dataset.lat);
             const lng1 = parseFloat(origOpt.dataset.lng);
             const lat2 = parseFloat(destOpt.dataset.lat);
             const lng2 = parseFloat(destOpt.dataset.lng);
 
-            let distKm = Math.sqrt(Math.pow((lat2 - lat1) * 111, 2) + Math.pow((lng2 - lng1) * 111, 2));
-            if (distKm < 1.2) {
-                distKm = 2.1;
-            } else if (distKm > 15) {
-                distKm = 7.8;
-            }
-            distKm = Math.round(distKm * 10) / 10;
+            let distKm = Math.sqrt(Math.pow((lat2 - lat1) * 111, 2) + Math.pow((lng2 - lng1) * 110, 2)) * 1.35;
+            if (distKm < 1.5) distKm = 1.8;
+            const roundedDist = distKm.toFixed(1).replace('.', ',');
+            const etaMin = Math.max(8, Math.round(distKm * 3.2 + 5));
 
-            const etaMin = Math.max(8, Math.round(distKm * 2.5 + 4));
-
-            let totalCost = 0;
+            let totalPrice = 0;
             if (currentSimMode === 'colis') {
-                totalCost = selectedPackagePrice;
+                totalPrice = selectedPackagePrice;
             } else {
-                const mealPrice = parseInt(document.getElementById('sim-meal').value, 10) || 3500;
-                totalCost = mealPrice + 1000;
+                const mealSelect = document.getElementById('sim-meal');
+                const mealPrice = mealSelect ? (parseInt(mealSelect.value, 10) || 3500) : 3500;
+                totalPrice = mealPrice + 1000;
             }
 
-            document.getElementById('res-distance').textContent = distKm.toFixed(1).replace('.', ',') + ' km';
-            document.getElementById('res-eta').textContent = etaMin + ' min';
-            document.getElementById('res-total').textContent = totalCost.toLocaleString('fr-FR') + ' FCFA';
+            const resDist = document.getElementById('res-distance');
+            const resEta = document.getElementById('res-eta');
+            const resTotal = document.getElementById('res-total');
+            if (resDist) resDist.textContent = roundedDist + ' km';
+            if (resEta) resEta.textContent = etaMin + ' min';
+            if (resTotal) resTotal.textContent = totalPrice.toLocaleString('fr-FR') + ' FCFA';
         }
 
         function startLiveTrackingSimulation() {
             if (trackingInterval) clearInterval(trackingInterval);
 
-            const randomPin = Math.floor(1000 + Math.random() * 9000);
-            document.getElementById('sim-pin-code').textContent = randomPin;
-
-            const steps = [
-                { title: "Recherche d'un livreur SINALY EXPRESS à Man...", left: "15%", top: "72%", bubble: "Recherche GPS..." },
-                { title: "Livreur assigné : Kouassi M. (Moto • MAN-7410-CI)", left: "24%", top: "68%", bubble: "Kouassi M. • 4.9★" },
-                { title: "En route vers le point de retrait...", left: "38%", top: "60%", bubble: "Vers retrait (2 min)" },
-                { title: currentSimMode === 'colis' ? "Colis récupéré et sécurisé !" : "Repas chaud récupéré au restaurant !", left: "54%", top: "48%", bubble: "Commande récupérée" },
-                { title: "En route vers votre quartier à Man...", left: "70%", top: "34%", bubble: "En route vers vous" },
-                { title: "Livraison confirmée avec le code PIN #" + randomPin + " !", left: "83%", top: "24%", bubble: "Livré avec succès !" }
+            const stepsData = [
+                { pos: { left: '16%', top: '76%' }, bubble: 'Recherche d\'un livreur à Man...', headline: 'Recherche du coursier SINALY EXPRESS le plus proche...', counter: 'Étape 1 / 6' },
+                { pos: { left: '24%', top: '70%' }, bubble: 'Abdoulaye K. assigné !', headline: 'Livreur assigné : Abdoulaye K. (Moto MAN-4892-CI)', counter: 'Étape 2 / 6' },
+                { pos: { left: '36%', top: '61%' }, bubble: 'En route vers le point de retrait', headline: 'Votre livreur se dirige vers le point de retrait à Man', counter: 'Étape 3 / 6' },
+                { pos: { left: '52%', top: '49%' }, bubble: 'Colis / Repas récupéré !', headline: 'Commande récupérée et sécurisée par le livreur', counter: 'Étape 4 / 6' },
+                { pos: { left: '70%', top: '34%' }, bubble: 'En route vers votre adresse...', headline: 'Livraison en cours vers votre quartier à Man', counter: 'Étape 5 / 6' },
+                { pos: { left: '84%', top: '23%' }, bubble: 'Arrivé à destination !', headline: 'Livraison effectuée avec succès ! Code PIN validé.', counter: 'Étape 6 / 6' }
             ];
 
-            let currentStep = 0;
-            const btn = document.getElementById('start-tracking-btn');
-            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Simulation GPS en cours...</span>';
+            const pinEl = document.getElementById('sim-pin-code');
+            if (pinEl) pinEl.textContent = Math.floor(1000 + Math.random() * 9000);
 
-            updateTrackingStepUI(steps, 0);
+            let currentStep = 0;
+
+            function applyStep(idx) {
+                const data = stepsData[idx];
+                const marker = document.getElementById('sim-courier-marker');
+                const bubble = document.getElementById('courier-bubble-text');
+                const headline = document.getElementById('tracking-status-headline');
+                const counter = document.getElementById('tracking-step-counter');
+
+                if (marker) {
+                    marker.style.left = data.pos.left;
+                    marker.style.top = data.pos.top;
+                }
+                if (bubble) bubble.textContent = data.bubble;
+                if (headline) headline.textContent = data.headline;
+                if (counter) counter.textContent = data.counter;
+
+                document.querySelectorAll('.step-pill').forEach(pill => {
+                    const stepNum = parseInt(pill.dataset.step, 10);
+                    if (stepNum <= idx) {
+                        pill.className = 'step-pill p-2.5 rounded-xl bg-brand-orange/20 border border-brand-orange text-white text-[11px] font-semibold flex items-center gap-2';
+                    } else {
+                        pill.className = 'step-pill p-2.5 rounded-xl bg-navy-900 border border-white/10 text-slate-400 text-[11px] font-semibold flex items-center gap-2';
+                    }
+                });
+            }
+
+            applyStep(0);
+            showToast('Aperçu GPS temps réel démarré pour Man !', 'success');
 
             trackingInterval = setInterval(() => {
                 currentStep++;
-                if (currentStep < steps.length) {
-                    updateTrackingStepUI(steps, currentStep);
+                if (currentStep < stepsData.length) {
+                    applyStep(currentStep);
                 } else {
                     clearInterval(trackingInterval);
-                    btn.innerHTML = '<i class="fa-solid fa-rotate-right"></i><span>Relancer une simulation</span>';
-                    showToast('Course terminée avec succès ! Merci d\'utiliser SINALY EXPRESS.', 'success');
+                    trackingInterval = null;
                 }
-            }, 1800);
+            }, 2200);
         }
 
-        function updateTrackingStepUI(steps, index) {
-            const stepData = steps[index];
-            document.getElementById('tracking-status-headline').textContent = stepData.title;
-            document.getElementById('tracking-step-counter').textContent = `Étape ${index + 1} / 6`;
-            document.getElementById('courier-bubble-text').textContent = stepData.bubble;
+        // --- 4. ESPACE LIVREURS EN ATTENTE, NOTIFICATIONS CLIENT & ÉNUMÉRATEUR GESTIONNAIRE ---
+        const registeredDrivers = [
+            "Abdoulaye Koné (MAN-4892-CI)",
+            "Kouassi Martial (MAN-7410-CI)",
+            "Traoré Seydou (MAN-3105-CI)",
+            "Bamba Moussa (MAN-9021-CI)"
+        ];
 
-            const marker = document.getElementById('sim-courier-marker');
-            marker.style.left = stepData.left;
-            marker.style.top = stepData.top;
+        // Codes d'accès personnels (minimum 8 caractères obligatoires)
+        const opsAccounts = {
+            "GESTION2026": {
+                role: "manager",
+                name: "Gestionnaire Principal SINALY EXPRESS",
+                driverProfile: null
+            },
+            "ABDOU4892": {
+                role: "driver",
+                name: "Abdoulaye Koné",
+                driverProfile: "Abdoulaye Koné (MAN-4892-CI)"
+            },
+            "MARTIAL74": {
+                role: "driver",
+                name: "Kouassi Martial",
+                driverProfile: "Kouassi Martial (MAN-7410-CI)"
+            },
+            "SEYDOU310": {
+                role: "driver",
+                name: "Traoré Seydou",
+                driverProfile: "Traoré Seydou (MAN-3105-CI)"
+            },
+            "BAMBA9021": {
+                role: "driver",
+                name: "Bamba Moussa",
+                driverProfile: "Bamba Moussa (MAN-9021-CI)"
+            }
+        };
 
-            document.querySelectorAll('.step-pill').forEach((pill, idx) => {
-                if (idx <= index) {
-                    pill.className = 'step-pill p-2.5 rounded-xl bg-brand-orange/20 border border-brand-orange text-white text-[11px] font-semibold flex items-center gap-2 transition-all';
+        let currentOpsTab = 'drivers'; // 'drivers' | 'manager'
+        let currentOpsSession = null;  // { code, role, name, driverProfile }
+        let activeClientOrderId = null;
+
+        // Stockage partagé des demandes de livraison
+        let deliveriesStore = [
+            {
+                id: "CMD-101",
+                time: "14:10",
+                service: "Colis Express",
+                detail: "Petit colis (1 000 FCFA)",
+                origin: "Man — Quartier Commerce / Gare Routière",
+                destination: "Man — Quartier Libreville",
+                clientName: "Konan Aristide",
+                clientPhone: "07 48 21 90 11",
+                payment: "Wave Mobile Money",
+                amount: 1000,
+                pin: "3914",
+                status: "pending",
+                driver: null
+            },
+            {
+                id: "CMD-102",
+                time: "14:18",
+                service: "Repas & Resto",
+                detail: "Poulet Braisé + Attiéké & Alloco",
+                origin: "Maquis Le Tonkpi — Quartier Commerce",
+                destination: "Man — Grand Gbapleu / Petit Gbapleu",
+                clientName: "Coulibaly Fatou",
+                clientPhone: "05 64 12 88 30",
+                payment: "Orange Money",
+                amount: 4500,
+                pin: "7205",
+                status: "pending",
+                driver: null
+            },
+            {
+                id: "CMD-103",
+                time: "13:45",
+                service: "Colis Express",
+                detail: "Colis moyen (1 500 FCFA)",
+                origin: "Man — Quartier Kôkô / Air France",
+                destination: "Man — Université Polytechnique / CAFOP",
+                clientName: "Diallo Mamadou",
+                clientPhone: "01 40 77 19 52",
+                payment: "Espèces à la livraison (Cash)",
+                amount: 1500,
+                pin: "6180",
+                status: "validated",
+                driver: "Abdoulaye Koné (MAN-4892-CI)"
+            }
+        ];
+
+        // Signal sonore doux lors d'une notification client
+        function playNotificationChime() {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                const ctx = new AudioCtx();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(587.33, ctx.currentTime);
+                osc.frequency.setValueAtTime(880, ctx.currentTime + 0.14);
+                gain.gain.setValueAtTime(0.08, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.45);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.45);
+            } catch (e) {
+                // Ignorer si l'audio est bloqué
+            }
+        }
+
+        // Publier une nouvelle demande de livraison depuis l'espace Client
+        function publishDeliveryRequest() {
+            const originSelect = document.getElementById('sim-origin');
+            const destSelect = document.getElementById('sim-destination');
+            const paymentSelect = document.getElementById('sim-payment');
+            const clientNameInput = document.getElementById('sim-client-name');
+            const clientPhoneInput = document.getElementById('sim-client-phone');
+
+            const origText = originSelect.options[originSelect.selectedIndex].textContent;
+            const destText = destSelect.options[destSelect.selectedIndex].textContent;
+            const paymentText = paymentSelect.value;
+            const clientName = (clientNameInput.value || '').trim() || 'Client Man';
+            const clientPhone = (clientPhoneInput.value || '').trim() || '07 00 00 00 00';
+
+            let serviceLabel = 'Colis Express';
+            let detailLabel = 'Petit colis (1 000 FCFA)';
+            let totalAmount = selectedPackagePrice;
+
+            if (currentSimMode === 'colis') {
+                if (selectedPackagePrice === 1500) {
+                    detailLabel = 'Colis moyen (1 500 FCFA)';
                 } else {
-                    pill.className = 'step-pill p-2.5 rounded-xl bg-navy-900 border border-white/10 text-slate-400 text-[11px] font-semibold flex items-center gap-2 transition-all';
+                    detailLabel = 'Document / Petit colis (1 000 FCFA)';
                 }
-            });
+            } else {
+                serviceLabel = 'Repas & Resto';
+                const mealSelect = document.getElementById('sim-meal');
+                detailLabel = mealSelect.options[mealSelect.selectedIndex].textContent.split('—')[0].trim();
+                const mealPrice = parseInt(mealSelect.value, 10) || 3500;
+                totalAmount = mealPrice + 1000;
+            }
+
+            const now = new Date();
+            const timeStr = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+            const newId = 'CMD-' + (100 + deliveriesStore.length + 1);
+            const pinCode = String(Math.floor(1000 + Math.random() * 9000));
+
+            const newOrder = {
+                id: newId,
+                time: timeStr,
+                service: serviceLabel,
+                detail: detailLabel,
+                origin: origText,
+                destination: destText,
+                clientName: clientName,
+                clientPhone: clientPhone,
+                payment: paymentText,
+                amount: totalAmount,
+                pin: pinCode,
+                status: 'pending',
+                driver: null
+            };
+
+            deliveriesStore.unshift(newOrder);
+            activeClientOrderId = newId;
+
+            const liveBox = document.getElementById('client-live-order-box');
+            liveBox.classList.remove('hidden');
+            document.getElementById('client-order-id-badge').textContent = '#' + newId + ' • PIN ' + pinCode;
+            document.getElementById('client-order-status-msg').textContent = "En attente qu'un livreur accepte votre demande...";
+            document.getElementById('client-order-driver-info').textContent = `Trajet : ${origText} → ${destText} (${totalAmount.toLocaleString('fr-FR')} FCFA)`;
+
+            renderAllDeliverySpaces();
+            showToast(`Demande #${newId} publiée dans l'espace des livreurs en attente !`, 'success');
         }
 
-        // --- 4. ONGLETS PARTENAIRES ---
+        // Acceptation d'une livraison par un livreur + Notification immédiate du client
+        function acceptDeliveryOrder(orderId) {
+            if (!currentOpsSession) {
+                showToast("Veuillez saisir votre code de connexion (min. 8 caractères) pour accepter une course.", "error");
+                return;
+            }
+
+            const order = deliveriesStore.find(o => o.id === orderId);
+            if (!order || order.status !== 'pending') return;
+
+            const driverSelect = document.getElementById('active-driver-select');
+            const chosenDriver = currentOpsSession.role === 'driver'
+                ? currentOpsSession.driverProfile
+                : (driverSelect ? driverSelect.value : registeredDrivers[0]);
+
+            order.status = 'accepted';
+            order.driver = chosenDriver;
+
+            playNotificationChime();
+            const banner = document.getElementById('client-accept-banner');
+            const bannerText = document.getElementById('client-accept-banner-text');
+            bannerText.textContent = `Bonne nouvelle ${order.clientName} ! Le livreur ${chosenDriver} a accepté votre livraison #${order.id} (${order.origin} → ${order.destination}).`;
+            banner.classList.remove('hidden');
+
+            if (activeClientOrderId === order.id || activeClientOrderId === null) {
+                const liveBox = document.getElementById('client-live-order-box');
+                liveBox.classList.remove('hidden');
+                document.getElementById('client-order-id-badge').textContent = '#' + order.id + ' • PIN ' + order.pin;
+                document.getElementById('client-order-status-msg').innerHTML = `<span class="text-emerald-400">Livraison acceptée par ${chosenDriver} !</span>`;
+                document.getElementById('client-order-driver-info').textContent = `Votre coursier est en route pour récupérer votre commande. Code de remise : #${order.pin}.`;
+            }
+
+            renderAllDeliverySpaces();
+            showToast(`Course #${order.id} acceptée par ${chosenDriver}. Client notifié !`, 'success');
+        }
+
+        // Validation finale de la livraison effectuée par le livreur
+        function validateDeliveryOrder(orderId) {
+            if (!currentOpsSession) {
+                showToast("Session expirée. Veuillez vous reconnecter.", "error");
+                return;
+            }
+
+            const order = deliveriesStore.find(o => o.id === orderId);
+            if (!order || order.status !== 'accepted') return;
+
+            order.status = 'validated';
+
+            if (activeClientOrderId === order.id) {
+                document.getElementById('client-order-status-msg').innerHTML = `<span class="text-emerald-400">Livraison #${order.id} terminée et validée !</span>`;
+                document.getElementById('client-order-driver-info').textContent = `Merci d'avoir choisi SINALY EXPRESS à Man.`;
+            }
+
+            renderAllDeliverySpaces();
+            showToast(`Livraison #${order.id} validée ! Compteur et montant mis à jour chez le Gestionnaire.`, 'success');
+        }
+
+        // Basculer entre l'espace Livreurs et l'espace Gestionnaire avec contrôle d'accès strict
+        function switchOpsTab(tab) {
+            currentOpsTab = tab;
+            const tabDrivers = document.getElementById('ops-tab-drivers');
+            const tabManager = document.getElementById('ops-tab-manager');
+
+            if (tab === 'drivers') {
+                tabDrivers.className = 'px-6 py-3 rounded-xl font-bold text-sm bg-navy-900 text-white shadow transition-all flex items-center gap-2';
+                tabManager.className = 'px-6 py-3 rounded-xl font-bold text-sm text-slate-600 hover:text-navy-900 transition-all flex items-center gap-2';
+            } else {
+                tabManager.className = 'px-6 py-3 rounded-xl font-bold text-sm bg-navy-900 text-white shadow transition-all flex items-center gap-2';
+                tabDrivers.className = 'px-6 py-3 rounded-xl font-bold text-sm text-slate-600 hover:text-navy-900 transition-all flex items-center gap-2';
+            }
+
+            updateOpsAccessVisibility();
+        }
+
+        function updateOpsAccessVisibility() {
+            const authGate = document.getElementById('ops-auth-gate');
+            const panelDrivers = document.getElementById('ops-panel-drivers');
+            const panelManager = document.getElementById('ops-panel-manager');
+            const gateTitle = document.getElementById('auth-gate-title');
+            const gateDesc = document.getElementById('auth-gate-desc');
+            const gateIcon = document.getElementById('auth-gate-icon');
+            const errMsg = document.getElementById('auth-error-msg');
+
+            if (errMsg) errMsg.classList.add('hidden');
+
+            if (currentOpsTab === 'drivers') {
+                const hasDriverAccess = currentOpsSession && (currentOpsSession.role === 'driver' || currentOpsSession.role === 'manager');
+                if (hasDriverAccess) {
+                    authGate.classList.add('hidden');
+                    panelManager.classList.add('hidden');
+                    panelDrivers.classList.remove('hidden');
+
+                    const driverSelect = document.getElementById('active-driver-select');
+                    const roleBadge = document.getElementById('driver-session-role-badge');
+                    const userLabel = document.getElementById('driver-session-user-label');
+
+                    if (currentOpsSession.role === 'driver') {
+                        driverSelect.value = currentOpsSession.driverProfile;
+                        driverSelect.disabled = true;
+                        roleBadge.textContent = 'Session Livreur Authentifiée';
+                        userLabel.textContent = currentOpsSession.driverProfile;
+                    } else {
+                        driverSelect.disabled = false;
+                        roleBadge.textContent = 'Mode Supervision Gestionnaire';
+                        userLabel.textContent = currentOpsSession.name;
+                    }
+                } else {
+                    panelDrivers.classList.add('hidden');
+                    panelManager.classList.add('hidden');
+                    authGate.classList.remove('hidden');
+                    gateIcon.className = 'fa-solid fa-motorcycle';
+                    gateTitle.textContent = 'Connexion Espace Livreurs';
+                    gateDesc.innerHTML = 'Cet espace est réservé aux <strong>livreurs agréés</strong> et au <strong>gestionnaire</strong>. Saisissez votre code personnel de <strong>8 caractères minimum</strong> pour accéder aux demandes en attente.';
+                }
+            } else {
+                const hasManagerAccess = currentOpsSession && currentOpsSession.role === 'manager';
+                if (hasManagerAccess) {
+                    authGate.classList.add('hidden');
+                    panelDrivers.classList.add('hidden');
+                    panelManager.classList.remove('hidden');
+                } else {
+                    panelDrivers.classList.add('hidden');
+                    panelManager.classList.add('hidden');
+                    authGate.classList.remove('hidden');
+                    gateIcon.className = 'fa-solid fa-user-shield';
+                    gateTitle.textContent = 'Connexion Espace Gestionnaire';
+                    gateDesc.innerHTML = 'Accès strictement réservé au <strong>Gestionnaire SINALY EXPRESS</strong>. Saisissez le code administrateur de <strong>8 caractères minimum</strong> pour consulter l\'énumérateur financier.';
+                }
+            }
+        }
+
+        function handleOpsLogin(e) {
+            e.preventDefault();
+            const codeInput = document.getElementById('ops-access-code');
+            const errMsg = document.getElementById('auth-error-msg');
+            const rawCode = (codeInput.value || '').trim().toUpperCase();
+
+            if (rawCode.length < 8) {
+                errMsg.querySelector('span').textContent = 'Le code de connexion doit contenir au moins 8 caractères.';
+                errMsg.classList.remove('hidden');
+                return;
+            }
+
+            const account = opsAccounts[rawCode];
+            if (!account) {
+                errMsg.querySelector('span').textContent = 'Code de connexion non reconnu. Vérifiez votre code personnel.';
+                errMsg.classList.remove('hidden');
+                return;
+            }
+
+            if (currentOpsTab === 'manager' && account.role !== 'manager') {
+                errMsg.querySelector('span').textContent = 'Accès refusé : seul le Gestionnaire peut ouvrir l\'Espace Gestionnaire.';
+                errMsg.classList.remove('hidden');
+                return;
+            }
+
+            currentOpsSession = {
+                code: rawCode,
+                role: account.role,
+                name: account.name,
+                driverProfile: account.driverProfile
+            };
+
+            codeInput.value = '';
+            errMsg.classList.add('hidden');
+            updateOpsAccessVisibility();
+            renderAllDeliverySpaces();
+            showToast(`Bienvenue ${account.name} ! Espace déverrouillé.`, 'success');
+        }
+
+        function logoutOpsSession() {
+            currentOpsSession = null;
+            updateOpsAccessVisibility();
+            showToast('Session verrouillée avec succès.', 'info');
+        }
+
+        function toggleAuthCodeVisibility() {
+            const input = document.getElementById('ops-access-code');
+            const icon = document.getElementById('auth-eye-icon');
+            if (!input || !icon) return;
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.className = 'fa-solid fa-eye-slash';
+            } else {
+                input.type = 'password';
+                icon.className = 'fa-solid fa-eye';
+            }
+        }
+
+        // Rendu complet de l'Espace Livreurs et de l'Énumérateur Gestionnaire
+        function renderAllDeliverySpaces() {
+            const pendingOrders = deliveriesStore.filter(o => o.status === 'pending');
+            const acceptedOrders = deliveriesStore.filter(o => o.status === 'accepted');
+            const validatedOrders = deliveriesStore.filter(o => o.status === 'validated');
+
+            // Mise à jour des badges d'onglets
+            const badgePending = document.getElementById('badge-pending-count');
+            const badgeValidated = document.getElementById('badge-validated-count');
+            if (badgePending) badgePending.textContent = pendingOrders.length;
+            if (badgeValidated) badgeValidated.textContent = validatedOrders.length;
+
+            // 1. Liste des demandes en attente (Espace Livreurs)
+            const pendingListEl = document.getElementById('pending-deliveries-list');
+            if (pendingListEl) {
+                if (pendingOrders.length === 0) {
+                    pendingListEl.innerHTML = `
+                        <div class="bg-white rounded-3xl p-8 border border-slate-200 text-center text-slate-500">
+                            <i class="fa-solid fa-inbox text-3xl text-slate-300 mb-2"></i>
+                            <div class="font-bold text-navy-900 text-sm">Aucune demande en attente pour le moment</div>
+                            <div class="text-xs mt-1">Dès qu'un client publie une commande à Man, elle apparaît ici instantanément.</div>
+                        </div>`;
+                } else {
+                    pendingListEl.innerHTML = pendingOrders.map(order => `
+                        <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm hover:border-brand-orange/50 transition-all space-y-4">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div class="flex items-center gap-2">
+                                    <span class="px-2.5 py-1 rounded-lg bg-brand-light text-brand-orange font-bold text-xs">${order.service}</span>
+                                    <span class="font-mono font-bold text-xs text-slate-500">#${order.id} • ${order.time}</span>
+                                </div>
+                                <div class="font-display font-extrabold text-lg text-navy-900">${order.amount.toLocaleString('fr-FR')} FCFA</div>
+                            </div>
+                            <div class="space-y-1.5 text-xs">
+                                <div class="flex items-center gap-2 text-slate-700">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0"></span>
+                                    <span><strong>Retrait :</strong> ${order.origin}</span>
+                                </div>
+                                <div class="flex items-center gap-2 text-slate-700">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-brand-orange shrink-0"></span>
+                                    <span><strong>Livraison :</strong> ${order.destination}</span>
+                                </div>
+                            </div>
+                            <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100">
+                                <div class="text-xs text-slate-500">
+                                    <i class="fa-solid fa-user text-navy-900 mr-1"></i><strong>${order.clientName}</strong> (${order.clientPhone}) • ${order.detail}
+                                </div>
+                                <button type="button" onclick="acceptDeliveryOrder('${order.id}')" class="px-5 py-2.5 rounded-xl bg-brand-orange hover:bg-brand-hover text-white font-bold text-xs shadow-md shadow-brand-orange/20 transition-all flex items-center gap-2">
+                                    <i class="fa-solid fa-check"></i>
+                                    <span>Accepter la livraison</span>
+                                </button>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+            }
+
+            // 2. Liste des courses acceptées en cours (à valider par le livreur)
+            const acceptedListEl = document.getElementById('accepted-deliveries-list');
+            if (acceptedListEl) {
+                const visibleAccepted = (currentOpsSession && currentOpsSession.role === 'driver')
+                    ? acceptedOrders.filter(o => o.driver === currentOpsSession.driverProfile)
+                    : acceptedOrders;
+
+                if (visibleAccepted.length === 0) {
+                    acceptedListEl.innerHTML = `
+                        <div class="bg-white rounded-3xl p-8 border border-slate-200 text-center text-slate-500">
+                            <i class="fa-solid fa-motorcycle text-3xl text-slate-300 mb-2"></i>
+                            <div class="font-bold text-navy-900 text-sm">Aucune course en cours</div>
+                            <div class="text-xs mt-1">Acceptez une demande à gauche pour la prendre en charge.</div>
+                        </div>`;
+                } else {
+                    acceptedListEl.innerHTML = visibleAccepted.map(order => `
+                        <div class="bg-white rounded-3xl p-5 border-2 border-emerald-500/30 shadow-sm space-y-3">
+                            <div class="flex items-center justify-between">
+                                <span class="font-mono font-bold text-xs text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg">#${order.id} • PIN #${order.pin}</span>
+                                <span class="font-display font-extrabold text-base text-navy-900">${order.amount.toLocaleString('fr-FR')} FCFA</span>
+                            </div>
+                            <div class="text-xs text-slate-700 space-y-1">
+                                <div><strong>Client :</strong> ${order.clientName} (${order.clientPhone})</div>
+                                <div><strong>Vers :</strong> ${order.destination}</div>
+                                <div class="text-emerald-700 font-semibold"><i class="fa-solid fa-motorcycle mr-1"></i>${order.driver}</div>
+                            </div>
+                            <button type="button" onclick="validateDeliveryOrder('${order.id}')" class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition-colors flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-circle-check"></i>
+                                <span>Valider la livraison effectuée</span>
+                            </button>
+                        </div>
+                    `).join('');
+                }
+            }
+
+            // 3. Compteurs Globaux Gestionnaire
+            const totalValidatedRevenue = validatedOrders.reduce((sum, o) => sum + o.amount, 0);
+            const statPending = document.getElementById('mgr-stat-pending');
+            const statAccepted = document.getElementById('mgr-stat-accepted');
+            const statValidated = document.getElementById('mgr-stat-validated');
+            const statRevenue = document.getElementById('mgr-stat-revenue');
+
+            if (statPending) statPending.textContent = pendingOrders.length;
+            if (statAccepted) statAccepted.textContent = acceptedOrders.length;
+            if (statValidated) statValidated.textContent = validatedOrders.length;
+            if (statRevenue) statRevenue.textContent = totalValidatedRevenue.toLocaleString('fr-FR') + ' FCFA';
+
+            // 4. Tableau Énumérateur par Livreur (Gestionnaire)
+            const driverSummaryBody = document.getElementById('manager-driver-summary-body');
+            if (driverSummaryBody) {
+                driverSummaryBody.innerHTML = registeredDrivers.map(driverName => {
+                    const driverAccepted = deliveriesStore.filter(o => o.driver === driverName && (o.status === 'accepted' || o.status === 'validated'));
+                    const driverInProgress = deliveriesStore.filter(o => o.driver === driverName && o.status === 'accepted');
+                    const driverValidated = deliveriesStore.filter(o => o.driver === driverName && o.status === 'validated');
+                    const driverTotalAmount = driverValidated.reduce((sum, o) => sum + o.amount, 0);
+
+                    return `
+                        <tr class="hover:bg-slate-50/80 transition-colors">
+                            <td class="py-4 px-6 font-bold text-navy-900">
+                                <div class="flex items-center gap-2.5">
+                                    <span class="w-8 h-8 rounded-full bg-navy-900 text-brand-orange flex items-center justify-center text-xs font-extrabold">${driverName.slice(0, 2).toUpperCase()}</span>
+                                    <span>${driverName}</span>
+                                </div>
+                            </td>
+                            <td class="py-4 px-6 text-center font-bold text-slate-700">${driverAccepted.length}</td>
+                            <td class="py-4 px-6 text-center">
+                                <span class="px-2.5 py-1 rounded-full text-xs font-bold ${driverInProgress.length > 0 ? 'bg-blue-100 text-blue-700' : 'bg-slate-100 text-slate-500'}">${driverInProgress.length}</span>
+                            </td>
+                            <td class="py-4 px-6 text-center">
+                                <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-700">${driverValidated.length} validée(s)</span>
+                            </td>
+                            <td class="py-4 px-6 text-right font-display font-extrabold text-navy-900">${driverTotalAmount.toLocaleString('fr-FR')} FCFA</td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            // 5. Journal Complet des Livraisons Acceptées et Validées (Gestionnaire)
+            const allOrdersBody = document.getElementById('manager-all-orders-body');
+            const filterSelect = document.getElementById('mgr-filter-driver');
+            const filterVal = filterSelect ? filterSelect.value : 'ALL';
+
+            if (allOrdersBody) {
+                let trackedOrders = deliveriesStore.filter(o => o.status === 'accepted' || o.status === 'validated');
+                if (filterVal !== 'ALL') {
+                    trackedOrders = trackedOrders.filter(o => o.driver === filterVal);
+                }
+
+                if (trackedOrders.length === 0) {
+                    allOrdersBody.innerHTML = `
+                        <tr>
+                            <td colspan="7" class="py-8 px-6 text-center text-slate-400 text-xs">
+                                Aucune livraison acceptée ou validée pour ce filtre.
+                            </td>
+                        </tr>`;
+                } else {
+                    allOrdersBody.innerHTML = trackedOrders.map(order => `
+                        <tr class="hover:bg-slate-50/80 transition-colors">
+                            <td class="py-4 px-6">
+                                <div class="font-mono font-bold text-xs text-navy-900">#${order.id}</div>
+                                <div class="text-[11px] text-slate-400">${order.time}</div>
+                            </td>
+                            <td class="py-4 px-6">
+                                <div class="font-bold text-xs text-navy-900">${order.service}</div>
+                                <div class="text-[11px] text-slate-500">${order.detail}</div>
+                            </td>
+                            <td class="py-4 px-6 text-xs text-slate-600">
+                                <div class="truncate max-w-[200px]"><strong>De :</strong> ${order.origin}</div>
+                                <div class="truncate max-w-[200px]"><strong>À :</strong> ${order.destination}</div>
+                            </td>
+                            <td class="py-4 px-6 text-xs">
+                                <div class="font-bold text-navy-900">${order.clientName}</div>
+                                <div class="text-slate-500">${order.clientPhone}</div>
+                            </td>
+                            <td class="py-4 px-6 text-xs font-semibold text-navy-900">${order.driver || '-'}</td>
+                            <td class="py-4 px-6 text-center">
+                                ${order.status === 'validated'
+                                    ? '<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700">Validée</span>'
+                                    : '<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-blue-100 text-blue-700">Acceptée / En cours</span>'}
+                            </td>
+                            <td class="py-4 px-6 text-right font-display font-extrabold text-navy-900">${order.amount.toLocaleString('fr-FR')} FCFA</td>
+                        </tr>
+                    `).join('');
+                }
+            }
+        }
+
+        // --- 5. ONGLETS PARTENAIRES & FORMULAIRES ---
         function switchPartnerTab(tab) {
             const tabDriver = document.getElementById('partner-tab-driver');
             const tabResto = document.getElementById('partner-tab-resto');
@@ -1654,550 +2340,129 @@
             }
         }
 
-        function handlePartnerSubmit(event, type) {
-            event.preventDefault();
-            event.target.reset();
+        function handlePartnerSubmit(e, type) {
+            e.preventDefault();
+            e.target.reset();
             if (type === 'livreur') {
-                showToast('Candidature livreur reçue ! Notre équipe vous contactera sous 24h pour la vérification KYC.', 'success');
+                showToast('Candidature livreur enregistrée ! Notre équipe à Man vous contactera sous 24h pour la validation KYC.', 'success');
             } else {
-                showToast('Demande de partenariat restaurant enregistrée ! Un conseiller vous contactera rapidement.', 'success');
+                showToast('Demande de partenariat restaurant enregistrée ! Un conseiller SINALY EXPRESS vous contactera sous 24h.', 'success');
             }
         }
 
-        // --- 5. ACCORDÉON FAQ ---
-        function toggleFaq(button) {
-            const content = button.nextElementSibling;
-            const icon = button.querySelector('i');
-            content.classList.toggle('hidden');
-            icon.classList.toggle('rotate-180');
+        function handleEarlyAccessSubmit(e) {
+            e.preventDefault();
+            const phoneInput = document.getElementById('early-access-phone');
+            const phone = phoneInput ? phoneInput.value : '';
+            if (phoneInput) phoneInput.value = '';
+            showToast(`Numéro ${phone} inscrit ! Vous recevrez le lien SINALY EXPRESS dès la mise en ligne à Man.`, 'success');
         }
 
-        // --- 6. MODALE LÉGALE & CONFORMITÉ STORES ---
+        function handleModalDownloadSubmit(e) {
+            e.preventDefault();
+            e.target.reset();
+            closeDownloadAlertModal();
+            showToast('Inscription confirmée ! Lien de téléchargement réservé pour votre mobile à Man.', 'success');
+        }
+
+        // --- 6. FAQ ACCORDÉON ---
+        function toggleFaq(btn) {
+            const answer = btn.nextElementSibling;
+            const icon = btn.querySelector('i');
+            if (answer) answer.classList.toggle('hidden');
+            if (icon) icon.classList.toggle('rotate-180');
+        }
+
+        // --- 7. MODALES LÉGALES & TÉLÉCHARGEMENT ---
         const legalContents = {
             privacy: {
-                title: "Politique de Confidentialité — SINALY EXPRESS",
-                body: "<p>SINALY EXPRESS accorde une importance primordiale à la protection de vos données personnelles. Les informations collectées (nom, numéro de téléphone, adresses de livraison et données de géolocalisation) sont strictement utilisées pour assurer l'exécution des livraisons de colis et de repas, le calcul des tarifs et la sécurité des transactions.</p><p>Vos données sont chiffrées via protocole SSL/TLS et ne sont jamais revendues à des tiers.</p>"
+                title: 'Politique de Confidentialité — SINALY EXPRESS',
+                html: `<p>SINALY EXPRESS accorde une importance primordiale à la protection de vos données personnelles à Man et en Côte d'Ivoire.</p>
+                       <p><strong>Données collectées :</strong> Nom, numéro de téléphone, adresses de retrait et de livraison, ainsi que la position GPS uniquement lors d'une commande active.</p>
+                       <p><strong>Utilisation :</strong> Vos informations servent exclusivement à assurer l'acheminement de vos colis et repas, le calcul des tarifs et le support client.</p>`
             },
             terms: {
-                title: "Conditions Générales d'Utilisation",
-                body: "<p>L'utilisation de l'application SINALY EXPRESS implique l'acceptation des présentes conditions. L'expéditeur s'engage à ne confier aucun objet illicite, dangereux ou prohibé par la législation en vigueur en Côte d'Ivoire.</p><p>Les tarifs affichés avant confirmation sont fermes et définitifs pour le trajet sélectionné.</p>"
+                title: 'Conditions Générales d\'Utilisation (CGU)',
+                html: `<p>L'utilisation des services SINALY EXPRESS implique l'acceptation pleine et entière des présentes conditions.</p>
+                       <p><strong>Colis interdits :</strong> Il est strictement interdit d'expédier des produits illicites, dangereux, inflammables ou périssables non emballés.</p>
+                       <p><strong>Tarification :</strong> Les tarifs sont affichés en FCFA avant validation (1 000 FCFA pour document/petit colis, 1 500 FCFA pour colis moyen).</p>`
             },
             gps: {
-                title: "Utilisation de la Géolocalisation GPS",
-                body: "<p><strong>Pour les Clients :</strong> La géolocalisation permet d'identifier votre point de retrait, de calculer la distance exacte et de vous permettre de suivre votre livreur en direct sur la carte.</p><p><strong>Pour les Livreurs :</strong> Lorsque vous activez le statut « En ligne », l'application utilise la localisation en arrière-plan pour vous attribuer les courses les plus proches et partager votre progression au client jusqu'à la fin de la livraison.</p>"
+                title: 'Utilisation des Données de Localisation (GPS)',
+                html: `<p>La géolocalisation en temps réel permet de connecter instantanément les clients aux livreurs les plus proches dans la ville de Man.</p>
+                       <p>Pour les livreurs partenaires en service (« En ligne »), la localisation peut fonctionner en arrière-plan afin de maintenir le suivi de la course en cours même lorsque l'écran est verrouillé.</p>`
             },
             delete: {
-                title: "Suppression de Compte & Données",
-                body: "<p>Conformément aux exigences de protection des données et des plateformes mobiles, tout utilisateur peut supprimer définitivement son compte directement depuis les <strong>Paramètres de l'application SINALY EXPRESS</strong> (bouton « Supprimer mon compte »).</p><p>Vous pouvez également adresser une demande à <strong>contact@sinalyexpress.ci</strong> avec votre numéro de téléphone associé ; l'effacement sera effectué sous 48 heures ouvrées.</p>"
+                title: 'Demande de Suppression de Compte',
+                html: `<p>Conformément aux exigences Google Play et Apple App Store, tout utilisateur peut demander la suppression définitive de son compte SINALY EXPRESS et de ses données associées.</p>
+                       <p>Vous pouvez effectuer cette action directement depuis les paramètres de votre application mobile (<em>Profil → Supprimer mon compte</em>) ou en écrivant à <strong>contact@sinalyexpress.ci</strong>.</p>`
             }
         };
 
         function openLegalModal(key) {
             const modal = document.getElementById('legal-modal');
-            document.getElementById('legal-modal-title').textContent = legalContents[key].title;
-            document.getElementById('legal-modal-body').innerHTML = legalContents[key].body;
+            const titleEl = document.getElementById('legal-modal-title');
+            const bodyEl = document.getElementById('legal-modal-body');
+            const data = legalContents[key];
+            if (!modal || !data) return;
+
+            titleEl.textContent = data.title;
+            bodyEl.innerHTML = data.html;
             modal.classList.remove('hidden');
             modal.classList.add('flex');
         }
 
         function closeLegalModal() {
             const modal = document.getElementById('legal-modal');
+            if (!modal) return;
             modal.classList.add('hidden');
             modal.classList.remove('flex');
         }
 
-        // --- 6B. ACCÈS ANTICIPÉ & ALERTE TÉLÉCHARGEMENT ---
         function openDownloadAlertModal(platform) {
             const modal = document.getElementById('download-modal');
-            document.getElementById('download-platform-name').textContent = platform;
+            const nameEl = document.getElementById('download-platform-name');
+            if (!modal) return;
+            if (nameEl) nameEl.textContent = platform;
             modal.classList.remove('hidden');
             modal.classList.add('flex');
         }
 
         function closeDownloadAlertModal() {
             const modal = document.getElementById('download-modal');
+            if (!modal) return;
             modal.classList.add('hidden');
             modal.classList.remove('flex');
         }
 
-        function handleEarlyAccessSubmit(event) {
-            event.preventDefault();
-            const phoneInput = document.getElementById('early-access-phone');
-            const phoneVal = phoneInput ? phoneInput.value : '';
-            event.target.reset();
-            showToast(`Parfait ! Le lien SINALY EXPRESS sera envoyé au ${phoneVal} dès le lancement à Man.`, 'success');
-        }
-
-        function handleModalDownloadSubmit(event) {
-            event.preventDefault();
-            event.target.reset();
-            closeDownloadAlertModal();
-            showToast('Inscription enregistrée ! Vous recevrez le lien officiel sur WhatsApp dès la sortie.', 'success');
-        }
-
-        // --- 7. NOTIFICATION TOAST ---
+        // --- 8. NOTIFICATION TOAST ---
         let toastTimeout = null;
         function showToast(message, type = 'info') {
-            const toast = document.getElementById('toast-box');
-            const toastMsg = document.getElementById('toast-message');
-            const toastIcon = document.getElementById('toast-icon');
+            const box = document.getElementById('toast-box');
+            const msgEl = document.getElementById('toast-message');
+            const iconEl = document.getElementById('toast-icon');
+            if (!box || !msgEl || !iconEl) return;
 
-            toastMsg.textContent = message;
+            msgEl.textContent = message;
             if (type === 'success') {
-                toastIcon.className = 'fa-solid fa-circle-check text-emerald-400 text-lg';
+                iconEl.className = 'fa-solid fa-circle-check text-emerald-400 text-lg';
+            } else if (type === 'error') {
+                iconEl.className = 'fa-solid fa-circle-exclamation text-rose-400 text-lg';
             } else {
-                toastIcon.className = 'fa-solid fa-bolt text-brand-orange text-lg';
+                iconEl.className = 'fa-solid fa-circle-info text-brand-orange text-lg';
             }
 
-            toast.classList.remove('hidden');
+            box.classList.remove('hidden');
             if (toastTimeout) clearTimeout(toastTimeout);
             toastTimeout = setTimeout(() => {
-                toast.classList.add('hidden');
+                box.classList.add('hidden');
             }, 4500);
         }
 
-        // --- 8. STOCKAGE PARTAGÉ DES DEMANDES, NOTIFICATIONS CLIENT & ÉNUMÉRATEUR GESTIONNAIRE ---
-        const registeredDrivers = [
-            "Abdoulaye Koné (MAN-4892-CI)",
-            "Kouassi Martial (MAN-7410-CI)",
-            "Traoré Seydou (MAN-3105-CI)",
-            "Bamba Moussa (MAN-9021-CI)"
-        ];
-
-        // Base en mémoire des livraisons (en attente, acceptées, validées)
-        let deliveriesStore = [
-            {
-                id: "CMD-101",
-                service: "Colis Express",
-                detail: "Petit colis (1 000 FCFA)",
-                origin: "Man — Quartier Commerce / Gare Routière",
-                destination: "Man — Quartier Libreville",
-                clientName: "Konaté Mariam",
-                clientPhone: "07 45 12 89 00",
-                payment: "Wave Mobile Money",
-                amount: 1000,
-                pin: "4821",
-                time: "02:15",
-                status: "pending", // 'pending' | 'accepted' | 'validated'
-                driver: null
-            },
-            {
-                id: "CMD-102",
-                service: "Repas & Resto",
-                detail: "Poulet Braisé + Attiéké & Alloco",
-                origin: "Maquis Le Tonkpi — Quartier Commerce",
-                destination: "Man — Grand Gbapleu / Petit Gbapleu",
-                clientName: "Diomandé Franck",
-                clientPhone: "05 64 23 11 90",
-                payment: "Orange Money",
-                amount: 4500,
-                pin: "9104",
-                time: "02:22",
-                status: "pending",
-                driver: null
-            },
-            {
-                id: "CMD-103",
-                service: "Colis Express",
-                detail: "Colis moyen (1 500 FCFA)",
-                origin: "Man — Quartier Kôkô / Air France",
-                destination: "Man — Université Polytechnique / CAFOP",
-                clientName: "Gueu Estelle",
-                clientPhone: "01 40 88 72 15",
-                payment: "Espèces à la livraison (Cash)",
-                amount: 1500,
-                pin: "6350",
-                time: "01:48",
-                status: "accepted",
-                driver: "Abdoulaye Koné (MAN-4892-CI)"
-            },
-            {
-                id: "CMD-104",
-                service: "Colis Express",
-                detail: "Petit colis (1 000 FCFA)",
-                origin: "Man — Quartier Libreville",
-                destination: "Man — Quartier Domoraud / Thérèse",
-                clientName: "Bamba Karim",
-                clientPhone: "07 09 33 44 12",
-                payment: "Wave Mobile Money",
-                amount: 1000,
-                pin: "2749",
-                time: "01:10",
-                status: "validated",
-                driver: "Abdoulaye Koné (MAN-4892-CI)"
-            },
-            {
-                id: "CMD-105",
-                service: "Repas & Resto",
-                detail: "Menu Burger Double + Frites Maison",
-                origin: "Saveurs des 18 Montagnes — Libreville",
-                destination: "Man — Route des Cascades / Camp Sea",
-                clientName: "Ouattara Nadia",
-                clientPhone: "05 01 77 65 43",
-                payment: "MTN MoMo",
-                amount: 6000,
-                pin: "8832",
-                time: "00:45",
-                status: "validated",
-                driver: "Kouassi Martial (MAN-7410-CI)"
-            }
-        ];
-
-        let latestClientOrderId = null;
-
-        // Bip sonore doux via Web Audio API lors de la notification d'acceptation
-        function playNotificationChime() {
-            try {
-                const AudioCtx = window.AudioContext || window.webkitAudioContext;
-                if (!AudioCtx) return;
-                const ctx = new AudioCtx();
-                const osc = ctx.createOscillator();
-                const gain = ctx.createGain();
-                osc.type = 'sine';
-                osc.frequency.setValueAtTime(587.33, ctx.currentTime); // Ré5
-                osc.frequency.setValueAtTime(880, ctx.currentTime + 0.14); // La5
-                gain.gain.setValueAtTime(0.12, ctx.currentTime);
-                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.45);
-                osc.connect(gain);
-                gain.connect(ctx.destination);
-                osc.start();
-                osc.stop(ctx.currentTime + 0.45);
-            } catch (e) {
-                // Ignorer si le navigateur bloque l'audio automatique
-            }
-        }
-
-        // Publier une nouvelle demande depuis le simulateur client vers le stockage en attente
-        function publishDeliveryRequest() {
-            const originSelect = document.getElementById('sim-origin');
-            const destSelect = document.getElementById('sim-destination');
-            const paymentSelect = document.getElementById('sim-payment');
-            const clientNameInput = document.getElementById('sim-client-name');
-            const clientPhoneInput = document.getElementById('sim-client-phone');
-
-            const origText = originSelect.options[originSelect.selectedIndex].textContent;
-            const destText = destSelect.options[destSelect.selectedIndex].textContent;
-            const paymentText = paymentSelect.value;
-            const clientName = (clientNameInput.value || '').trim() || 'Client Man';
-            const clientPhone = (clientPhoneInput.value || '').trim() || '07 00 00 00 00';
-
-            let serviceLabel = '';
-            let detailLabel = '';
-            let totalAmount = 0;
-
-            if (currentSimMode === 'colis') {
-                serviceLabel = 'Colis Express';
-                detailLabel = selectedPackagePrice === 1500 ? 'Colis moyen (1 500 FCFA)' : 'Petit colis / Document (1 000 FCFA)';
-                totalAmount = selectedPackagePrice;
-            } else {
-                serviceLabel = 'Repas & Resto';
-                const mealSelect = document.getElementById('sim-meal');
-                const mealText = mealSelect.options[mealSelect.selectedIndex].textContent.split('—')[0].trim();
-                const mealPrice = parseInt(mealSelect.value, 10) || 3500;
-                detailLabel = mealText + ' + Livraison';
-                totalAmount = mealPrice + 1000;
-            }
-
-            const now = new Date();
-            const timeStr = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
-            const newId = 'CMD-' + (100 + deliveriesStore.length + 1);
-            const randomPin = String(Math.floor(1000 + Math.random() * 9000));
-
-            const newOrder = {
-                id: newId,
-                service: serviceLabel,
-                detail: detailLabel,
-                origin: origText,
-                destination: destText,
-                clientName: clientName,
-                clientPhone: clientPhone,
-                payment: paymentText,
-                amount: totalAmount,
-                pin: randomPin,
-                time: timeStr,
-                status: 'pending',
-                driver: null
-            };
-
-            deliveriesStore.unshift(newOrder);
-            latestClientOrderId = newId;
-
-            // Afficher le suivi de commande en attente côté Client
-            const liveBox = document.getElementById('client-live-order-box');
-            liveBox.classList.remove('hidden');
-            document.getElementById('client-order-id-badge').textContent = `#${newId} • PIN ${randomPin}`;
-            document.getElementById('client-order-status-msg').textContent = 'Demande publiée ! En attente d\'acceptation par un livreur...';
-            document.getElementById('client-order-driver-info').textContent = `${serviceLabel} (${totalAmount.toLocaleString('fr-FR')} FCFA) • Diffusée à tous les livreurs à Man.`;
-
-            renderAllDeliverySpaces();
-            showToast(`Demande #${newId} envoyée dans l'espace des livreurs en attente !`, 'success');
-
-            // Faire défiler doucement vers l'espace des livreurs pour tester l'acceptation
-            const opsSection = document.getElementById('espace-live');
-            if (opsSection) {
-                opsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            }
-        }
-
-        // Action d'un livreur : Accepter une livraison en attente -> Notification immédiate au Client
-        function acceptDeliveryOrder(orderId) {
-            const driverSelect = document.getElementById('active-driver-select');
-            const selectedDriver = driverSelect ? driverSelect.value : registeredDrivers[0];
-
-            const order = deliveriesStore.find(o => o.id === orderId);
-            if (!order || order.status !== 'pending') return;
-
-            order.status = 'accepted';
-            order.driver = selectedDriver;
-
-            // Notification immédiate au Client
-            playNotificationChime();
-            const banner = document.getElementById('client-accept-banner');
-            const bannerText = document.getElementById('client-accept-banner-text');
-            bannerText.innerHTML = `Votre livraison <strong>#${order.id}</strong> (${order.origin} → ${order.destination}) a été acceptée par <strong>${selectedDriver}</strong> !`;
-            banner.classList.remove('hidden');
-
-            // Mise à jour du panneau client actif
-            const liveBox = document.getElementById('client-live-order-box');
-            liveBox.classList.remove('hidden');
-            document.getElementById('client-order-id-badge').textContent = `#${order.id} • PIN ${order.pin}`;
-            document.getElementById('client-order-status-msg').innerHTML = `<span class="text-emerald-400">✓ Livraison acceptée par ${selectedDriver}</span>`;
-            document.getElementById('client-order-driver-info').textContent = `Client notifié (${order.clientName} - ${order.clientPhone}). Le livreur est en route.`;
-
-            showToast(`Notification envoyée au client ${order.clientName} : course #${order.id} acceptée par ${selectedDriver} !`, 'success');
-            renderAllDeliverySpaces();
-        }
-
-        // Action d'un livreur : Valider la livraison effectuée -> Incrémente l'énumérateur du Gestionnaire
-        function validateDeliveryOrder(orderId) {
-            const order = deliveriesStore.find(o => o.id === orderId);
-            if (!order || order.status !== 'accepted') return;
-
-            order.status = 'validated';
-
-            if (latestClientOrderId === order.id) {
-                document.getElementById('client-order-status-msg').innerHTML = `<span class="text-emerald-400">✓ Livraison #${order.id} terminée et validée !</span>`;
-            }
-
-            showToast(`Livraison #${order.id} validée ! Compteur et montant mis à jour dans l'espace Gestionnaire.`, 'success');
-            renderAllDeliverySpaces();
-        }
-
-        // Basculer entre l'espace Livreurs et l'espace Gestionnaire
-        function switchOpsTab(tab) {
-            const tabDrivers = document.getElementById('ops-tab-drivers');
-            const tabManager = document.getElementById('ops-tab-manager');
-            const panelDrivers = document.getElementById('ops-panel-drivers');
-            const panelManager = document.getElementById('ops-panel-manager');
-
-            if (tab === 'drivers') {
-                tabDrivers.className = 'px-6 py-3 rounded-xl font-bold text-sm bg-navy-900 text-white shadow transition-all flex items-center gap-2';
-                tabManager.className = 'px-6 py-3 rounded-xl font-bold text-sm text-slate-600 hover:text-navy-900 transition-all flex items-center gap-2';
-                panelDrivers.classList.remove('hidden');
-                panelManager.classList.add('hidden');
-            } else {
-                tabManager.className = 'px-6 py-3 rounded-xl font-bold text-sm bg-navy-900 text-white shadow transition-all flex items-center gap-2';
-                tabDrivers.className = 'px-6 py-3 rounded-xl font-bold text-sm text-slate-600 hover:text-navy-900 transition-all flex items-center gap-2';
-                panelManager.classList.remove('hidden');
-                panelDrivers.classList.add('hidden');
-            }
-        }
-
-        // Rendu complet de l'espace Livreurs + Énumérateur Gestionnaire
-        function renderAllDeliverySpaces() {
-            const pendingOrders = deliveriesStore.filter(o => o.status === 'pending');
-            const acceptedOrders = deliveriesStore.filter(o => o.status === 'accepted');
-            const validatedOrders = deliveriesStore.filter(o => o.status === 'validated');
-
-            // Badges onglets
-            document.getElementById('badge-pending-count').textContent = pendingOrders.length;
-            document.getElementById('badge-validated-count').textContent = validatedOrders.length;
-
-            // 1. Liste des demandes en attente (accessible à tous les livreurs)
-            const pendingContainer = document.getElementById('pending-deliveries-list');
-            if (pendingOrders.length === 0) {
-                pendingContainer.innerHTML = `
-                    <div class="bg-white rounded-3xl p-8 border border-slate-200 text-center text-slate-500">
-                        <i class="fa-solid fa-inbox text-3xl text-slate-300 mb-2"></i>
-                        <p class="font-semibold text-sm">Aucune demande de livraison en attente pour le moment.</p>
-                        <p class="text-xs mt-1">Publiez une nouvelle course depuis le simulateur ci-dessus.</p>
-                    </div>
-                `;
-            } else {
-                pendingContainer.innerHTML = pendingOrders.map(order => `
-                    <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm hover:border-brand-orange/60 transition-all space-y-4">
-                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
-                            <div class="flex items-center gap-2">
-                                <span class="px-2.5 py-1 rounded-lg bg-brand-light text-brand-orange font-mono font-bold text-xs">#${order.id}</span>
-                                <span class="px-2.5 py-1 rounded-lg bg-navy-900 text-white font-bold text-xs">${order.service}</span>
-                                <span class="text-xs text-slate-400"><i class="fa-regular fa-clock mr-1"></i>${order.time}</span>
-                            </div>
-                            <div class="font-display font-extrabold text-lg text-brand-orange">
-                                ${order.amount.toLocaleString('fr-FR')} FCFA
-                            </div>
-                        </div>
-
-                        <div class="space-y-2 text-xs sm:text-sm">
-                            <div class="flex items-start gap-2.5">
-                                <i class="fa-solid fa-circle-dot text-emerald-500 mt-1"></i>
-                                <div>
-                                    <span class="text-slate-400 text-xs">Retrait :</span>
-                                    <span class="font-semibold text-navy-900">${order.origin}</span>
-                                </div>
-                            </div>
-                            <div class="flex items-start gap-2.5">
-                                <i class="fa-solid fa-flag-checkered text-brand-orange mt-1"></i>
-                                <div>
-                                    <span class="text-slate-400 text-xs">Livraison :</span>
-                                    <span class="font-semibold text-navy-900">${order.destination}</span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-50 px-4 py-2.5 rounded-xl text-xs text-slate-600">
-                            <span><i class="fa-solid fa-box text-slate-400 mr-1.5"></i>${order.detail}</span>
-                            <span><i class="fa-solid fa-user text-slate-400 mr-1.5"></i>${order.clientName} (${order.payment})</span>
-                        </div>
-
-                        <button type="button" onclick="acceptDeliveryOrder('${order.id}')" class="w-full py-3.5 px-5 rounded-xl bg-brand-orange hover:bg-brand-hover text-white font-bold text-sm shadow-md shadow-brand-orange/20 transition-all flex items-center justify-center gap-2">
-                            <i class="fa-solid fa-check-circle"></i>
-                            <span>Accepter la livraison (Notifier le client)</span>
-                        </button>
-                    </div>
-                `).join('');
-            }
-
-            // 2. Liste des courses acceptées en cours (à valider par le livreur)
-            const acceptedContainer = document.getElementById('accepted-deliveries-list');
-            if (acceptedOrders.length === 0) {
-                acceptedContainer.innerHTML = `
-                    <div class="bg-white rounded-3xl p-8 border border-slate-200 text-center text-slate-500">
-                        <i class="fa-solid fa-motorcycle text-3xl text-slate-300 mb-2"></i>
-                        <p class="font-semibold text-sm">Aucune course en cours.</p>
-                        <p class="text-xs mt-1">Acceptez une demande en attente pour démarrer.</p>
-                    </div>
-                `;
-            } else {
-                acceptedContainer.innerHTML = acceptedOrders.map(order => `
-                    <div class="bg-white rounded-3xl p-5 border-2 border-emerald-500/40 shadow-sm space-y-3.5">
-                        <div class="flex items-center justify-between">
-                            <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-700 font-bold text-xs">
-                                <i class="fa-solid fa-bell mr-1"></i>Acceptée • Client notifié
-                            </span>
-                            <span class="font-display font-extrabold text-base text-navy-900">${order.amount.toLocaleString('fr-FR')} FCFA</span>
-                        </div>
-
-                        <div>
-                            <div class="text-xs font-bold text-brand-orange">#${order.id} • ${order.service}</div>
-                            <div class="text-xs text-slate-700 font-semibold mt-1">${order.origin} → ${order.destination}</div>
-                            <div class="text-[11px] text-slate-500 mt-1">Client : ${order.clientName} (${order.clientPhone}) • PIN : <strong>${order.pin}</strong></div>
-                        </div>
-
-                        <div class="bg-navy-900 text-white px-3.5 py-2 rounded-xl text-xs flex items-center gap-2">
-                            <i class="fa-solid fa-id-badge text-brand-orange"></i>
-                            <span class="truncate">Livreur : <strong>${order.driver}</strong></span>
-                        </div>
-
-                        <button type="button" onclick="validateDeliveryOrder('${order.id}')" class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow transition-all flex items-center justify-center gap-2">
-                            <i class="fa-solid fa-shield-check"></i>
-                            <span>Valider la livraison effectuée</span>
-                        </button>
-                    </div>
-                `).join('');
-            }
-
-            // 3. Mise à jour des compteurs Gestionnaire
-            const totalValidatedRevenue = validatedOrders.reduce((sum, o) => sum + o.amount, 0);
-            document.getElementById('mgr-stat-pending').textContent = pendingOrders.length;
-            document.getElementById('mgr-stat-accepted').textContent = acceptedOrders.length;
-            document.getElementById('mgr-stat-validated').textContent = validatedOrders.length;
-            document.getElementById('mgr-stat-revenue').textContent = totalValidatedRevenue.toLocaleString('fr-FR') + ' FCFA';
-
-            // 4. Énumérateur par Livreur (Tableau Gestionnaire)
-            const summaryBody = document.getElementById('manager-driver-summary-body');
-            summaryBody.innerHTML = registeredDrivers.map(driverName => {
-                const driverAccepted = acceptedOrders.filter(o => o.driver === driverName);
-                const driverValidated = validatedOrders.filter(o => o.driver === driverName);
-                const totalTaken = driverAccepted.length + driverValidated.length;
-                const driverRevenue = driverValidated.reduce((sum, o) => sum + o.amount, 0);
-
-                return `
-                    <tr class="hover:bg-slate-50/80 transition-colors">
-                        <td class="py-4 px-6 font-bold text-navy-900">
-                            <div class="flex items-center gap-2.5">
-                                <span class="w-8 h-8 rounded-full bg-navy-900 text-brand-orange flex items-center justify-center text-xs font-extrabold">
-                                    <i class="fa-solid fa-motorcycle"></i>
-                                </span>
-                                <span>${driverName}</span>
-                            </div>
-                        </td>
-                        <td class="py-4 px-6 text-center font-bold text-slate-700">${totalTaken}</td>
-                        <td class="py-4 px-6 text-center">
-                            <span class="px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 font-bold text-xs">${driverAccepted.length}</span>
-                        </td>
-                        <td class="py-4 px-6 text-center">
-                            <span class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 font-extrabold text-xs">${driverValidated.length} validée(s)</span>
-                        </td>
-                        <td class="py-4 px-6 text-right font-display font-extrabold text-navy-900">
-                            ${driverRevenue.toLocaleString('fr-FR')} FCFA
-                        </td>
-                    </tr>
-                `;
-            }).join('');
-
-            // 5. Journal complet des livraisons acceptées & validées (filtrable par livreur)
-            const filterDriver = document.getElementById('mgr-filter-driver').value;
-            const handledOrders = deliveriesStore.filter(o => {
-                const isHandled = o.status === 'accepted' || o.status === 'validated';
-                if (!isHandled) return false;
-                if (filterDriver !== 'ALL' && o.driver !== filterDriver) return false;
-                return true;
-            });
-
-            const allOrdersBody = document.getElementById('manager-all-orders-body');
-            if (handledOrders.length === 0) {
-                allOrdersBody.innerHTML = `
-                    <tr>
-                        <td colspan="7" class="py-8 px-6 text-center text-slate-400 text-sm">
-                            Aucune livraison acceptée ou validée pour ce filtre.
-                        </td>
-                    </tr>
-                `;
-            } else {
-                allOrdersBody.innerHTML = handledOrders.map(order => {
-                    const statusBadge = order.status === 'validated'
-                        ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-bold text-xs"><i class="fa-solid fa-circle-check"></i> Validée</span>`
-                        : `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-blue-100 text-blue-800 font-bold text-xs"><i class="fa-solid fa-motorcycle"></i> Acceptée</span>`;
-
-                    return `
-                        <tr class="hover:bg-slate-50/80 transition-colors">
-                            <td class="py-4 px-6 font-mono font-bold text-xs text-navy-900">
-                                #${order.id}<br><span class="text-slate-400 font-sans font-normal">${order.time}</span>
-                            </td>
-                            <td class="py-4 px-6">
-                                <div class="font-bold text-navy-900 text-xs">${order.service}</div>
-                                <div class="text-xs text-slate-500">${order.detail}</div>
-                            </td>
-                            <td class="py-4 px-6 text-xs text-slate-700">
-                                <div><span class="text-emerald-600 font-bold">De :</span> ${order.origin}</div>
-                                <div><span class="text-brand-orange font-bold">À :</span> ${order.destination}</div>
-                            </td>
-                            <td class="py-4 px-6 text-xs">
-                                <div class="font-bold text-navy-900">${order.clientName}</div>
-                                <div class="text-slate-500">${order.clientPhone}</div>
-                            </td>
-                            <td class="py-4 px-6 text-xs font-bold text-navy-900">${order.driver}</td>
-                            <td class="py-4 px-6 text-center">${statusBadge}</td>
-                            <td class="py-4 px-6 text-right font-display font-extrabold text-navy-900">${order.amount.toLocaleString('fr-FR')} FCFA</td>
-                        </tr>
-                    `;
-                }).join('');
-            }
-        }
-
-        // Initialisation au chargement de la page
+        // --- 9. INITIALISATION AU CHARGEMENT ---
         window.addEventListener('DOMContentLoaded', () => {
             setSimulatorMode('colis');
+            updateOpsAccessVisibility();
             renderAllDeliverySpaces();
         });
     </script>
