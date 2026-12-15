@@ -109,9 +109,12 @@
                 <!-- Navigation Desktop -->
                 <nav class="hidden lg:flex items-center gap-8 text-sm font-medium text-slate-300">
                     <a href="#services" class="hover:text-brand-orange transition-colors">Nos Services</a>
-                    <a href="#simulateur" class="hover:text-brand-orange transition-colors">Simuler & Tarifs</a>
-                    <a href="#fonctionnement" class="hover:text-brand-orange transition-colors">Suivi GPS & Paiements</a>
-                    <a href="#partenaires" class="hover:text-brand-orange transition-colors">Devenir Livreur / Resto</a>
+                    <a href="#simulateur" class="hover:text-brand-orange transition-colors">Commander</a>
+                    <a href="#espace-live" class="hover:text-brand-orange transition-colors flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                        <span>Espace Livreurs & Gestion</span>
+                    </a>
+                    <a href="#partenaires" class="hover:text-brand-orange transition-colors">Devenir Partenaire</a>
                     <a href="#telecharger" class="hover:text-brand-orange transition-colors">Télécharger</a>
                 </nav>
 
@@ -131,9 +134,9 @@
         <!-- Menu Mobile Déroulant -->
         <div id="mobile-menu" class="hidden lg:hidden bg-navy-900 border-t border-white/10 px-4 pt-4 pb-6 space-y-3">
             <a href="#services" class="mobile-link block px-4 py-3 rounded-xl text-slate-200 hover:bg-navy-800 hover:text-brand-orange font-medium">Nos Services</a>
-            <a href="#simulateur" class="mobile-link block px-4 py-3 rounded-xl text-slate-200 hover:bg-navy-800 hover:text-brand-orange font-medium">Simuler & Tarifs</a>
-            <a href="#fonctionnement" class="mobile-link block px-4 py-3 rounded-xl text-slate-200 hover:bg-navy-800 hover:text-brand-orange font-medium">Suivi GPS & Paiements</a>
-            <a href="#partenaires" class="mobile-link block px-4 py-3 rounded-xl text-slate-200 hover:bg-navy-800 hover:text-brand-orange font-medium">Devenir Livreur / Resto</a>
+            <a href="#simulateur" class="mobile-link block px-4 py-3 rounded-xl text-slate-200 hover:bg-navy-800 hover:text-brand-orange font-medium">Commander</a>
+            <a href="#espace-live" class="mobile-link block px-4 py-3 rounded-xl text-slate-200 hover:bg-navy-800 hover:text-brand-orange font-medium">Espace Livreurs & Gestion</a>
+            <a href="#partenaires" class="mobile-link block px-4 py-3 rounded-xl text-slate-200 hover:bg-navy-800 hover:text-brand-orange font-medium">Devenir Partenaire</a>
             <a href="#telecharger" class="mobile-link block px-4 py-3 rounded-xl text-slate-200 hover:bg-navy-800 hover:text-brand-orange font-medium">Télécharger l'app</a>
             <div class="pt-2">
                 <a href="#simulateur" class="mobile-link w-full flex items-center justify-center gap-2 bg-brand-orange text-white font-semibold py-3.5 rounded-xl">
@@ -575,6 +578,22 @@
                                 <option value="Carte Bancaire">Carte Bancaire</option>
                             </select>
                         </div>
+
+                        <!-- Coordonnées Client pour la notification -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label for="sim-client-name" class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+                                    6. Votre nom (Client)
+                                </label>
+                                <input type="text" id="sim-client-name" placeholder="Ex : Yao Serge" class="w-full bg-navy-900 border border-white/15 rounded-xl py-2.5 px-3.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-brand-orange">
+                            </div>
+                            <div>
+                                <label for="sim-client-phone" class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+                                    7. Téléphone Client
+                                </label>
+                                <input type="tel" id="sim-client-phone" placeholder="Ex : 07 12 34 56 78" class="w-full bg-navy-900 border border-white/15 rounded-xl py-2.5 px-3.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-brand-orange">
+                            </div>
+                        </div>
                     </div>
 
                     <!-- Résumé chiffré & Bouton de lancement -->
@@ -594,79 +613,35 @@
                             </div>
                         </div>
 
-                        <button type="button" id="start-tracking-btn" onclick="startLiveTrackingSimulation()" class="w-full py-4 px-6 rounded-2xl bg-brand-orange hover:bg-brand-hover text-white font-bold text-base shadow-lg shadow-brand-orange/30 transition-all flex items-center justify-center gap-2.5">
-                            <i class="fa-solid fa-satellite-dish"></i>
-                            <span>Simuler la commande en direct</span>
-                        </button>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <button type="button" id="publish-order-btn" onclick="publishDeliveryRequest()" class="w-full py-4 px-4 rounded-2xl bg-brand-orange hover:bg-brand-hover text-white font-bold text-sm shadow-lg shadow-brand-orange/30 transition-all flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-paper-plane"></i>
+                                <span>Publier la demande</span>
+                            </button>
+                            <button type="button" id="start-tracking-btn" onclick="startLiveTrackingSimulation()" class="w-full py-4 px-4 rounded-2xl bg-navy-900 hover:bg-navy-700 border border-white/15 text-white font-bold text-sm transition-all flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-satellite-dish text-brand-orange"></i>
+                                <span>Aperçu trajet GPS</span>
+                            </button>
+                        </div>
+
+                        <!-- Bandeau de notification en direct côté Client -->
+                        <div id="client-live-order-box" class="hidden rounded-2xl bg-navy-950 border border-emerald-500/40 p-4 space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
+                                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                                    <span>Votre commande active</span>
+                                </span>
+                                <span id="client-order-id-badge" class="font-mono text-xs font-bold text-slate-300">#CMD-001</span>
+                            </div>
+                            <div id="client-order-status-msg" class="text-sm font-semibold text-white">
+                                En attente qu'un livreur accepte votre demande...
+                            </div>
+                            <div id="client-order-driver-info" class="text-xs text-slate-400">
+                                Votre demande est visible par tous les livreurs connectés à Man.
+                            </div>
+                        </div>
                     </div>
                 </div>
-
-                <!-- Carte GPS Interactive & Suivi des Étapes (Droite) -->
-                <div class="lg:col-span-7 bg-navy-800 border border-white/10 rounded-3xl overflow-hidden flex flex-col justify-between shadow-xl">
-                    <!-- Barre supérieure de la carte -->
-                    <div class="bg-navy-950 px-6 py-4 border-b border-white/10 flex flex-wrap items-center justify-between gap-3">
-                        <div class="flex items-center gap-3">
-                            <span id="live-indicator" class="w-3 h-3 rounded-full bg-emerald-400 animate-pulse"></span>
-                            <div>
-                                <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Suivi GPS SINALY EXPRESS</div>
-                                <div id="tracking-status-headline" class="text-sm font-bold text-white">Prêt pour l'estimation d'itinéraire</div>
-                            </div>
-                        </div>
-                        <div class="flex items-center gap-2 bg-navy-800 px-3 py-1.5 rounded-xl border border-white/10 text-xs">
-                            <span class="text-slate-400">Code PIN remise :</span>
-                            <span id="sim-pin-code" class="font-mono font-extrabold text-brand-orange tracking-widest">7394</span>
-                        </div>
-                    </div>
-
-                    <!-- Zone Carte Interactive Simulée -->
-                    <div class="relative flex-1 min-h-[290px] map-grid p-6 flex flex-col justify-between overflow-hidden">
-                        <!-- Quadrillage urbain stylisé & routes -->
-                        <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 600 320" preserveAspectRatio="none">
-                            <!-- Routes secondaires -->
-                            <path d="M 0 90 L 600 130" stroke="rgba(255,255,255,0.06)" stroke-width="6" fill="none"/>
-                            <path d="M 180 0 L 240 320" stroke="rgba(255,255,255,0.06)" stroke-width="6" fill="none"/>
-                            <path d="M 410 0 L 360 320" stroke="rgba(255,255,255,0.06)" stroke-width="6" fill="none"/>
-                            <!-- Itinéraire actif SINALY EXPRESS -->
-                            <path id="sim-route-path" d="M 90 240 C 210 230, 320 140, 500 75" fill="none" stroke="#FF6B00" stroke-width="5" stroke-linecap="round" class="route-dash"/>
-                        </svg>
-
-                        <!-- Marqueur Destination -->
-                        <div class="self-end z-10 bg-navy-950/90 backdrop-blur-md border border-brand-orange/50 px-4 py-2.5 rounded-2xl shadow-lg max-w-xs">
-                            <div class="flex items-center gap-2 text-xs text-brand-orange font-bold">
-                                <i class="fa-solid fa-flag-checkered"></i>
-                                <span>Destination</span>
-                            </div>
-                            <div id="map-dest-text" class="text-xs sm:text-sm font-semibold text-white mt-0.5 truncate">Man — Quartier Libreville</div>
-                        </div>
-
-                        <!-- Curseur Moto Livreur qui se déplace -->
-                        <div id="sim-courier-marker" style="left: 15%; top: 72%;" class="absolute -translate-x-1/2 -translate-y-1/2 z-20 transition-all duration-700 ease-out">
-                            <div class="relative flex flex-col items-center">
-                                <div class="bg-navy-950 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg border border-white/15 mb-1.5 whitespace-nowrap shadow-md">
-                                    <span id="courier-bubble-text">Kouassi M. • 4.9★</span>
-                                </div>
-                                <div class="w-11 h-11 rounded-full bg-brand-orange text-white flex items-center justify-center shadow-xl shadow-brand-orange/50 ring-4 ring-brand-orange/30">
-                                    <i class="fa-solid fa-motorcycle text-base"></i>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Marqueur Départ -->
-                        <div class="self-start z-10 bg-navy-950/90 backdrop-blur-md border border-emerald-500/40 px-4 py-2.5 rounded-2xl shadow-lg max-w-xs">
-                            <div class="flex items-center gap-2 text-xs text-emerald-400 font-bold">
-                                <i class="fa-solid fa-circle-dot"></i>
-                                <span id="map-orig-badge">Point de retrait</span>
-                            </div>
-                            <div id="map-orig-text" class="text-xs sm:text-sm font-semibold text-white mt-0.5 truncate">Man — Quartier Commerce</div>
-                        </div>
-                    </div>
-
-                    <!-- Barre de progression des 6 étapes transparentes -->
-                    <div class="bg-navy-950 p-6 border-t border-white/10">
-                        <div class="flex items-center justify-between text-xs text-slate-400 mb-3">
-                            <span>Progression de la livraison</span>
-                            <span id="tracking-step-counter" class="text-brand-orange font-bold">Étape 1 / 6</span>
-                        </div>
                         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2" id="tracking-steps-grid">
                             <div data-step="0" class="step-pill p-2.5 rounded-xl bg-brand-orange/20 border border-brand-orange text-white text-[11px] font-semibold flex items-center gap-2">
                                 <i class="fa-solid fa-magnifying-glass text-brand-orange"></i>
@@ -696,6 +671,210 @@
                     </div>
                 </div>
 
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== ESPACE LIVREURS EN ATTENTE & GESTIONNAIRE ==================== -->
+    <section id="espace-live" class="py-20 lg:py-24 bg-slate-100 border-t border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-12">
+                <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-navy-900 text-brand-orange font-bold text-xs uppercase tracking-wider mb-3">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                    <span>Dispatch & Comptabilité en direct • Man</span>
+                </span>
+                <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-navy-900">
+                    Espace Livreurs & Tableau de Bord Gestionnaire
+                </h2>
+                <p class="text-slate-600 mt-3 text-base sm:text-lg">
+                    Toutes les demandes publiées par les clients arrivent ici. Les livreurs peuvent accepter et valider les courses, tandis que le gestionnaire suit le compteur global et les montants par coursier.
+                </p>
+
+                <!-- Sélecteur de vue : Espace Livreurs vs Espace Gestionnaire -->
+                <div class="inline-flex flex-wrap justify-center gap-2 bg-white p-2 rounded-2xl border border-slate-200 shadow-sm mt-8">
+                    <button type="button" id="ops-tab-drivers" onclick="switchOpsTab('drivers')" class="px-6 py-3 rounded-xl font-bold text-sm bg-navy-900 text-white shadow transition-all flex items-center gap-2">
+                        <i class="fa-solid fa-motorcycle text-brand-orange"></i>
+                        <span>Espace Livreurs (En attente)</span>
+                        <span id="badge-pending-count" class="ml-1 px-2 py-0.5 text-xs rounded-full bg-brand-orange text-white">0</span>
+                    </button>
+                    <button type="button" id="ops-tab-manager" onclick="switchOpsTab('manager')" class="px-6 py-3 rounded-xl font-bold text-sm text-slate-600 hover:text-navy-900 transition-all flex items-center gap-2">
+                        <i class="fa-solid fa-chart-pie text-brand-orange"></i>
+                        <span>Espace Gestionnaire (Énumérateur)</span>
+                        <span id="badge-validated-count" class="ml-1 px-2 py-0.5 text-xs rounded-full bg-emerald-600 text-white">0</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- ==================== VUE 1 : ESPACE LIVREURS (DEMANDES EN ATTENTE & EN COURS) ==================== -->
+            <div id="ops-panel-drivers" class="space-y-8">
+                <!-- Barre d'identification du livreur actif -->
+                <div class="bg-navy-900 text-white rounded-3xl p-6 sm:p-8 shadow-xl flex flex-col lg:flex-row items-center justify-between gap-6">
+                    <div class="space-y-1 text-center lg:text-left">
+                        <div class="text-xs font-bold uppercase tracking-wider text-brand-orange">Session Livreur Connecté</div>
+                        <h3 class="font-display font-extrabold text-xl">Sélectionnez votre profil livreur pour accepter une course</h3>
+                        <p class="text-xs text-slate-400">Dès que vous cliquez sur « Accepter la livraison », le client reçoit immédiatement une notification avec votre nom et votre numéro.</p>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row items-center gap-3 w-full lg:w-auto">
+                        <div class="w-full sm:w-72">
+                            <label for="active-driver-select" class="block text-[11px] font-semibold text-slate-400 mb-1">Livreur actif :</label>
+                            <select id="active-driver-select" class="w-full bg-navy-800 border border-white/15 rounded-xl px-4 py-3 text-sm text-white font-semibold focus:outline-none focus:border-brand-orange">
+                                <option value="Abdoulaye Koné (MAN-4892-CI)">Abdoulaye Koné • Moto (MAN-4892-CI)</option>
+                                <option value="Kouassi Martial (MAN-7410-CI)">Kouassi Martial • Moto (MAN-7410-CI)</option>
+                                <option value="Traoré Seydou (MAN-3105-CI)">Traoré Seydou • Moto (MAN-3105-CI)</option>
+                                <option value="Bamba Moussa (MAN-9021-CI)">Bamba Moussa • Tricycle (MAN-9021-CI)</option>
+                            </select>
+                        </div>
+                        <div class="flex items-center gap-2 bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 px-4 py-3 rounded-xl text-xs font-bold self-end">
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                            <span>Statut : En ligne à Man</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Grille en 2 colonnes : Demandes en attente (tous livreurs) + Courses acceptées à valider -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                    <!-- Colonne Gauche : Stockage des demandes en attente (accessible à tous les livreurs) -->
+                    <div class="lg:col-span-7 space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h4 class="font-display font-extrabold text-lg text-navy-900 flex items-center gap-2">
+                                <i class="fa-solid fa-hourglass-half text-brand-orange"></i>
+                                <span>Demandes de livraison en attente</span>
+                            </h4>
+                            <span class="text-xs font-semibold text-slate-500">Accessible à tous les livreurs</span>
+                        </div>
+
+                        <div id="pending-deliveries-list" class="space-y-4">
+                            <!-- Cartes injectées par JavaScript -->
+                        </div>
+                    </div>
+
+                    <!-- Colonne Droite : Courses acceptées en cours de livraison (à valider par le livreur) -->
+                    <div class="lg:col-span-5 space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h4 class="font-display font-extrabold text-lg text-navy-900 flex items-center gap-2">
+                                <i class="fa-solid fa-route text-emerald-600"></i>
+                                <span>Courses acceptées (En cours)</span>
+                            </h4>
+                            <span class="text-xs font-semibold text-slate-500">Validation remise</span>
+                        </div>
+
+                        <div id="accepted-deliveries-list" class="space-y-4">
+                            <!-- Cartes injectées par JavaScript -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==================== VUE 2 : ESPACE GESTIONNAIRE (ÉNUMÉRATEUR & BILAN FINANCIER) ==================== -->
+            <div id="ops-panel-manager" class="hidden space-y-8">
+                <!-- Compteurs Globaux (Énumérateur) -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                    <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">En attente</span>
+                            <div class="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-600 flex items-center justify-center"><i class="fa-solid fa-clock"></i></div>
+                        </div>
+                        <div id="mgr-stat-pending" class="font-display font-extrabold text-3xl text-navy-900">0</div>
+                        <div class="text-xs text-slate-500 mt-1">Demandes disponibles</div>
+                    </div>
+
+                    <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Acceptées (En cours)</span>
+                            <div class="w-10 h-10 rounded-xl bg-blue-500/10 text-blue-600 flex items-center justify-center"><i class="fa-solid fa-motorcycle"></i></div>
+                        </div>
+                        <div id="mgr-stat-accepted" class="font-display font-extrabold text-3xl text-navy-900">0</div>
+                        <div class="text-xs text-slate-500 mt-1">Prises en charge par un livreur</div>
+                    </div>
+
+                    <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Livraisons Validées</span>
+                            <div class="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-600 flex items-center justify-center"><i class="fa-solid fa-circle-check"></i></div>
+                        </div>
+                        <div id="mgr-stat-validated" class="font-display font-extrabold text-3xl text-emerald-600">0</div>
+                        <div class="text-xs text-slate-500 mt-1">Courses terminées et confirmées</div>
+                    </div>
+
+                    <div class="bg-navy-900 text-white rounded-3xl p-6 shadow-lg">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-bold uppercase tracking-wider text-brand-orange">Montant Total Validé</span>
+                            <div class="w-10 h-10 rounded-xl bg-brand-orange/20 text-brand-orange flex items-center justify-center"><i class="fa-solid fa-coins"></i></div>
+                        </div>
+                        <div id="mgr-stat-revenue" class="font-display font-extrabold text-2xl sm:text-3xl text-white">0 FCFA</div>
+                        <div class="text-xs text-slate-400 mt-1">Cumul des livraisons validées</div>
+                    </div>
+                </div>
+
+                <!-- Énumérateur par Livreur (Nombre de livraisons & Montant total par livreur) -->
+                <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="p-6 sm:p-8 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <h3 class="font-display font-extrabold text-xl text-navy-900">Énumérateur par Livreur</h3>
+                            <p class="text-sm text-slate-500 mt-1">Récapitulatif automatique du nombre de livraisons acceptées, validées et du montant total encaissé par chaque livreur.</p>
+                        </div>
+                        <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-slate-100 text-navy-900 font-bold text-xs">
+                            <i class="fa-solid fa-calculator text-brand-orange"></i> Mise à jour instantanée
+                        </span>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-200 text-xs font-bold uppercase tracking-wider text-slate-500">
+                                    <th class="py-4 px-6">Livreur</th>
+                                    <th class="py-4 px-6 text-center">Courses Acceptées (Total)</th>
+                                    <th class="py-4 px-6 text-center">En cours</th>
+                                    <th class="py-4 px-6 text-center">Livraisons Validées</th>
+                                    <th class="py-4 px-6 text-right">Montant Total Validé</th>
+                                </tr>
+                            </thead>
+                            <tbody id="manager-driver-summary-body" class="divide-y divide-slate-100 text-sm">
+                                <!-- Lignes générées par JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Journal Complet des Livraisons Acceptées et Validées -->
+                <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="p-6 sm:p-8 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <h3 class="font-display font-extrabold text-xl text-navy-900">Historique complet des livraisons acceptées et validées</h3>
+                            <p class="text-sm text-slate-500 mt-1">Suivi détaillé visible par le gestionnaire : trajet, client, livreur assigné, statut et montant.</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <label for="mgr-filter-driver" class="text-xs font-bold text-slate-500">Filtrer :</label>
+                            <select id="mgr-filter-driver" onchange="renderAllDeliverySpaces()" class="bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-xs font-bold text-navy-900 focus:outline-none focus:border-brand-orange">
+                                <option value="ALL">Tous les livreurs</option>
+                                <option value="Abdoulaye Koné (MAN-4892-CI)">Abdoulaye Koné</option>
+                                <option value="Kouassi Martial (MAN-7410-CI)">Kouassi Martial</option>
+                                <option value="Traoré Seydou (MAN-3105-CI)">Traoré Seydou</option>
+                                <option value="Bamba Moussa (MAN-9021-CI)">Bamba Moussa</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-200 text-xs font-bold uppercase tracking-wider text-slate-500">
+                                    <th class="py-4 px-6">Réf. & Heure</th>
+                                    <th class="py-4 px-6">Service & Détails</th>
+                                    <th class="py-4 px-6">Itinéraire à Man</th>
+                                    <th class="py-4 px-6">Client</th>
+                                    <th class="py-4 px-6">Livreur Assigné</th>
+                                    <th class="py-4 px-6 text-center">Statut</th>
+                                    <th class="py-4 px-6 text-right">Montant</th>
+                                </tr>
+                            </thead>
+                            <tbody id="manager-all-orders-body" class="divide-y divide-slate-100 text-sm">
+                                <!-- Lignes générées par JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
             </div>
         </div>
     </section>
@@ -1221,6 +1400,22 @@
         <span id="toast-message" class="text-sm font-medium">Notification</span>
     </div>
 
+    <!-- ==================== BANNIÈRE NOTIFICATION CLIENT (ACCEPTATION LIVREUR) ==================== -->
+    <div id="client-accept-banner" class="fixed top-24 left-1/2 -translate-x-1/2 z-50 hidden w-[92%] max-w-lg bg-emerald-600 text-white px-5 py-4 rounded-2xl shadow-2xl border border-emerald-300/40 flex items-start gap-3.5">
+        <div class="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center text-xl shrink-0 mt-0.5">
+            <i class="fa-solid fa-bell"></i>
+        </div>
+        <div class="flex-1">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-emerald-100">Notification Client • Livraison Acceptée !</div>
+            <div id="client-accept-banner-text" class="text-sm font-bold mt-0.5 leading-snug">
+                Un livreur vient d'accepter votre livraison.
+            </div>
+        </div>
+        <button onclick="document.getElementById('client-accept-banner').classList.add('hidden')" aria-label="Fermer la notification" class="text-white/80 hover:text-white p-1">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+    </div>
+
     <!-- ==================== SCRIPTS INTERACTIFS ==================== -->
     <script>
         // --- 1. MENU MOBILE ---
@@ -1558,12 +1753,452 @@
             if (toastTimeout) clearTimeout(toastTimeout);
             toastTimeout = setTimeout(() => {
                 toast.classList.add('hidden');
-            }, 4000);
+            }, 4500);
+        }
+
+        // --- 8. STOCKAGE PARTAGÉ DES DEMANDES, NOTIFICATIONS CLIENT & ÉNUMÉRATEUR GESTIONNAIRE ---
+        const registeredDrivers = [
+            "Abdoulaye Koné (MAN-4892-CI)",
+            "Kouassi Martial (MAN-7410-CI)",
+            "Traoré Seydou (MAN-3105-CI)",
+            "Bamba Moussa (MAN-9021-CI)"
+        ];
+
+        // Base en mémoire des livraisons (en attente, acceptées, validées)
+        let deliveriesStore = [
+            {
+                id: "CMD-101",
+                service: "Colis Express",
+                detail: "Petit colis (1 000 FCFA)",
+                origin: "Man — Quartier Commerce / Gare Routière",
+                destination: "Man — Quartier Libreville",
+                clientName: "Konaté Mariam",
+                clientPhone: "07 45 12 89 00",
+                payment: "Wave Mobile Money",
+                amount: 1000,
+                pin: "4821",
+                time: "02:15",
+                status: "pending", // 'pending' | 'accepted' | 'validated'
+                driver: null
+            },
+            {
+                id: "CMD-102",
+                service: "Repas & Resto",
+                detail: "Poulet Braisé + Attiéké & Alloco",
+                origin: "Maquis Le Tonkpi — Quartier Commerce",
+                destination: "Man — Grand Gbapleu / Petit Gbapleu",
+                clientName: "Diomandé Franck",
+                clientPhone: "05 64 23 11 90",
+                payment: "Orange Money",
+                amount: 4500,
+                pin: "9104",
+                time: "02:22",
+                status: "pending",
+                driver: null
+            },
+            {
+                id: "CMD-103",
+                service: "Colis Express",
+                detail: "Colis moyen (1 500 FCFA)",
+                origin: "Man — Quartier Kôkô / Air France",
+                destination: "Man — Université Polytechnique / CAFOP",
+                clientName: "Gueu Estelle",
+                clientPhone: "01 40 88 72 15",
+                payment: "Espèces à la livraison (Cash)",
+                amount: 1500,
+                pin: "6350",
+                time: "01:48",
+                status: "accepted",
+                driver: "Abdoulaye Koné (MAN-4892-CI)"
+            },
+            {
+                id: "CMD-104",
+                service: "Colis Express",
+                detail: "Petit colis (1 000 FCFA)",
+                origin: "Man — Quartier Libreville",
+                destination: "Man — Quartier Domoraud / Thérèse",
+                clientName: "Bamba Karim",
+                clientPhone: "07 09 33 44 12",
+                payment: "Wave Mobile Money",
+                amount: 1000,
+                pin: "2749",
+                time: "01:10",
+                status: "validated",
+                driver: "Abdoulaye Koné (MAN-4892-CI)"
+            },
+            {
+                id: "CMD-105",
+                service: "Repas & Resto",
+                detail: "Menu Burger Double + Frites Maison",
+                origin: "Saveurs des 18 Montagnes — Libreville",
+                destination: "Man — Route des Cascades / Camp Sea",
+                clientName: "Ouattara Nadia",
+                clientPhone: "05 01 77 65 43",
+                payment: "MTN MoMo",
+                amount: 6000,
+                pin: "8832",
+                time: "00:45",
+                status: "validated",
+                driver: "Kouassi Martial (MAN-7410-CI)"
+            }
+        ];
+
+        let latestClientOrderId = null;
+
+        // Bip sonore doux via Web Audio API lors de la notification d'acceptation
+        function playNotificationChime() {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                const ctx = new AudioCtx();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(587.33, ctx.currentTime); // Ré5
+                osc.frequency.setValueAtTime(880, ctx.currentTime + 0.14); // La5
+                gain.gain.setValueAtTime(0.12, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.45);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.45);
+            } catch (e) {
+                // Ignorer si le navigateur bloque l'audio automatique
+            }
+        }
+
+        // Publier une nouvelle demande depuis le simulateur client vers le stockage en attente
+        function publishDeliveryRequest() {
+            const originSelect = document.getElementById('sim-origin');
+            const destSelect = document.getElementById('sim-destination');
+            const paymentSelect = document.getElementById('sim-payment');
+            const clientNameInput = document.getElementById('sim-client-name');
+            const clientPhoneInput = document.getElementById('sim-client-phone');
+
+            const origText = originSelect.options[originSelect.selectedIndex].textContent;
+            const destText = destSelect.options[destSelect.selectedIndex].textContent;
+            const paymentText = paymentSelect.value;
+            const clientName = (clientNameInput.value || '').trim() || 'Client Man';
+            const clientPhone = (clientPhoneInput.value || '').trim() || '07 00 00 00 00';
+
+            let serviceLabel = '';
+            let detailLabel = '';
+            let totalAmount = 0;
+
+            if (currentSimMode === 'colis') {
+                serviceLabel = 'Colis Express';
+                detailLabel = selectedPackagePrice === 1500 ? 'Colis moyen (1 500 FCFA)' : 'Petit colis / Document (1 000 FCFA)';
+                totalAmount = selectedPackagePrice;
+            } else {
+                serviceLabel = 'Repas & Resto';
+                const mealSelect = document.getElementById('sim-meal');
+                const mealText = mealSelect.options[mealSelect.selectedIndex].textContent.split('—')[0].trim();
+                const mealPrice = parseInt(mealSelect.value, 10) || 3500;
+                detailLabel = mealText + ' + Livraison';
+                totalAmount = mealPrice + 1000;
+            }
+
+            const now = new Date();
+            const timeStr = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+            const newId = 'CMD-' + (100 + deliveriesStore.length + 1);
+            const randomPin = String(Math.floor(1000 + Math.random() * 9000));
+
+            const newOrder = {
+                id: newId,
+                service: serviceLabel,
+                detail: detailLabel,
+                origin: origText,
+                destination: destText,
+                clientName: clientName,
+                clientPhone: clientPhone,
+                payment: paymentText,
+                amount: totalAmount,
+                pin: randomPin,
+                time: timeStr,
+                status: 'pending',
+                driver: null
+            };
+
+            deliveriesStore.unshift(newOrder);
+            latestClientOrderId = newId;
+
+            // Afficher le suivi de commande en attente côté Client
+            const liveBox = document.getElementById('client-live-order-box');
+            liveBox.classList.remove('hidden');
+            document.getElementById('client-order-id-badge').textContent = `#${newId} • PIN ${randomPin}`;
+            document.getElementById('client-order-status-msg').textContent = 'Demande publiée ! En attente d\'acceptation par un livreur...';
+            document.getElementById('client-order-driver-info').textContent = `${serviceLabel} (${totalAmount.toLocaleString('fr-FR')} FCFA) • Diffusée à tous les livreurs à Man.`;
+
+            renderAllDeliverySpaces();
+            showToast(`Demande #${newId} envoyée dans l'espace des livreurs en attente !`, 'success');
+
+            // Faire défiler doucement vers l'espace des livreurs pour tester l'acceptation
+            const opsSection = document.getElementById('espace-live');
+            if (opsSection) {
+                opsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        // Action d'un livreur : Accepter une livraison en attente -> Notification immédiate au Client
+        function acceptDeliveryOrder(orderId) {
+            const driverSelect = document.getElementById('active-driver-select');
+            const selectedDriver = driverSelect ? driverSelect.value : registeredDrivers[0];
+
+            const order = deliveriesStore.find(o => o.id === orderId);
+            if (!order || order.status !== 'pending') return;
+
+            order.status = 'accepted';
+            order.driver = selectedDriver;
+
+            // Notification immédiate au Client
+            playNotificationChime();
+            const banner = document.getElementById('client-accept-banner');
+            const bannerText = document.getElementById('client-accept-banner-text');
+            bannerText.innerHTML = `Votre livraison <strong>#${order.id}</strong> (${order.origin} → ${order.destination}) a été acceptée par <strong>${selectedDriver}</strong> !`;
+            banner.classList.remove('hidden');
+
+            // Mise à jour du panneau client actif
+            const liveBox = document.getElementById('client-live-order-box');
+            liveBox.classList.remove('hidden');
+            document.getElementById('client-order-id-badge').textContent = `#${order.id} • PIN ${order.pin}`;
+            document.getElementById('client-order-status-msg').innerHTML = `<span class="text-emerald-400">✓ Livraison acceptée par ${selectedDriver}</span>`;
+            document.getElementById('client-order-driver-info').textContent = `Client notifié (${order.clientName} - ${order.clientPhone}). Le livreur est en route.`;
+
+            showToast(`Notification envoyée au client ${order.clientName} : course #${order.id} acceptée par ${selectedDriver} !`, 'success');
+            renderAllDeliverySpaces();
+        }
+
+        // Action d'un livreur : Valider la livraison effectuée -> Incrémente l'énumérateur du Gestionnaire
+        function validateDeliveryOrder(orderId) {
+            const order = deliveriesStore.find(o => o.id === orderId);
+            if (!order || order.status !== 'accepted') return;
+
+            order.status = 'validated';
+
+            if (latestClientOrderId === order.id) {
+                document.getElementById('client-order-status-msg').innerHTML = `<span class="text-emerald-400">✓ Livraison #${order.id} terminée et validée !</span>`;
+            }
+
+            showToast(`Livraison #${order.id} validée ! Compteur et montant mis à jour dans l'espace Gestionnaire.`, 'success');
+            renderAllDeliverySpaces();
+        }
+
+        // Basculer entre l'espace Livreurs et l'espace Gestionnaire
+        function switchOpsTab(tab) {
+            const tabDrivers = document.getElementById('ops-tab-drivers');
+            const tabManager = document.getElementById('ops-tab-manager');
+            const panelDrivers = document.getElementById('ops-panel-drivers');
+            const panelManager = document.getElementById('ops-panel-manager');
+
+            if (tab === 'drivers') {
+                tabDrivers.className = 'px-6 py-3 rounded-xl font-bold text-sm bg-navy-900 text-white shadow transition-all flex items-center gap-2';
+                tabManager.className = 'px-6 py-3 rounded-xl font-bold text-sm text-slate-600 hover:text-navy-900 transition-all flex items-center gap-2';
+                panelDrivers.classList.remove('hidden');
+                panelManager.classList.add('hidden');
+            } else {
+                tabManager.className = 'px-6 py-3 rounded-xl font-bold text-sm bg-navy-900 text-white shadow transition-all flex items-center gap-2';
+                tabDrivers.className = 'px-6 py-3 rounded-xl font-bold text-sm text-slate-600 hover:text-navy-900 transition-all flex items-center gap-2';
+                panelManager.classList.remove('hidden');
+                panelDrivers.classList.add('hidden');
+            }
+        }
+
+        // Rendu complet de l'espace Livreurs + Énumérateur Gestionnaire
+        function renderAllDeliverySpaces() {
+            const pendingOrders = deliveriesStore.filter(o => o.status === 'pending');
+            const acceptedOrders = deliveriesStore.filter(o => o.status === 'accepted');
+            const validatedOrders = deliveriesStore.filter(o => o.status === 'validated');
+
+            // Badges onglets
+            document.getElementById('badge-pending-count').textContent = pendingOrders.length;
+            document.getElementById('badge-validated-count').textContent = validatedOrders.length;
+
+            // 1. Liste des demandes en attente (accessible à tous les livreurs)
+            const pendingContainer = document.getElementById('pending-deliveries-list');
+            if (pendingOrders.length === 0) {
+                pendingContainer.innerHTML = `
+                    <div class="bg-white rounded-3xl p-8 border border-slate-200 text-center text-slate-500">
+                        <i class="fa-solid fa-inbox text-3xl text-slate-300 mb-2"></i>
+                        <p class="font-semibold text-sm">Aucune demande de livraison en attente pour le moment.</p>
+                        <p class="text-xs mt-1">Publiez une nouvelle course depuis le simulateur ci-dessus.</p>
+                    </div>
+                `;
+            } else {
+                pendingContainer.innerHTML = pendingOrders.map(order => `
+                    <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm hover:border-brand-orange/60 transition-all space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                            <div class="flex items-center gap-2">
+                                <span class="px-2.5 py-1 rounded-lg bg-brand-light text-brand-orange font-mono font-bold text-xs">#${order.id}</span>
+                                <span class="px-2.5 py-1 rounded-lg bg-navy-900 text-white font-bold text-xs">${order.service}</span>
+                                <span class="text-xs text-slate-400"><i class="fa-regular fa-clock mr-1"></i>${order.time}</span>
+                            </div>
+                            <div class="font-display font-extrabold text-lg text-brand-orange">
+                                ${order.amount.toLocaleString('fr-FR')} FCFA
+                            </div>
+                        </div>
+
+                        <div class="space-y-2 text-xs sm:text-sm">
+                            <div class="flex items-start gap-2.5">
+                                <i class="fa-solid fa-circle-dot text-emerald-500 mt-1"></i>
+                                <div>
+                                    <span class="text-slate-400 text-xs">Retrait :</span>
+                                    <span class="font-semibold text-navy-900">${order.origin}</span>
+                                </div>
+                            </div>
+                            <div class="flex items-start gap-2.5">
+                                <i class="fa-solid fa-flag-checkered text-brand-orange mt-1"></i>
+                                <div>
+                                    <span class="text-slate-400 text-xs">Livraison :</span>
+                                    <span class="font-semibold text-navy-900">${order.destination}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-50 px-4 py-2.5 rounded-xl text-xs text-slate-600">
+                            <span><i class="fa-solid fa-box text-slate-400 mr-1.5"></i>${order.detail}</span>
+                            <span><i class="fa-solid fa-user text-slate-400 mr-1.5"></i>${order.clientName} (${order.payment})</span>
+                        </div>
+
+                        <button type="button" onclick="acceptDeliveryOrder('${order.id}')" class="w-full py-3.5 px-5 rounded-xl bg-brand-orange hover:bg-brand-hover text-white font-bold text-sm shadow-md shadow-brand-orange/20 transition-all flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-check-circle"></i>
+                            <span>Accepter la livraison (Notifier le client)</span>
+                        </button>
+                    </div>
+                `).join('');
+            }
+
+            // 2. Liste des courses acceptées en cours (à valider par le livreur)
+            const acceptedContainer = document.getElementById('accepted-deliveries-list');
+            if (acceptedOrders.length === 0) {
+                acceptedContainer.innerHTML = `
+                    <div class="bg-white rounded-3xl p-8 border border-slate-200 text-center text-slate-500">
+                        <i class="fa-solid fa-motorcycle text-3xl text-slate-300 mb-2"></i>
+                        <p class="font-semibold text-sm">Aucune course en cours.</p>
+                        <p class="text-xs mt-1">Acceptez une demande en attente pour démarrer.</p>
+                    </div>
+                `;
+            } else {
+                acceptedContainer.innerHTML = acceptedOrders.map(order => `
+                    <div class="bg-white rounded-3xl p-5 border-2 border-emerald-500/40 shadow-sm space-y-3.5">
+                        <div class="flex items-center justify-between">
+                            <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-700 font-bold text-xs">
+                                <i class="fa-solid fa-bell mr-1"></i>Acceptée • Client notifié
+                            </span>
+                            <span class="font-display font-extrabold text-base text-navy-900">${order.amount.toLocaleString('fr-FR')} FCFA</span>
+                        </div>
+
+                        <div>
+                            <div class="text-xs font-bold text-brand-orange">#${order.id} • ${order.service}</div>
+                            <div class="text-xs text-slate-700 font-semibold mt-1">${order.origin} → ${order.destination}</div>
+                            <div class="text-[11px] text-slate-500 mt-1">Client : ${order.clientName} (${order.clientPhone}) • PIN : <strong>${order.pin}</strong></div>
+                        </div>
+
+                        <div class="bg-navy-900 text-white px-3.5 py-2 rounded-xl text-xs flex items-center gap-2">
+                            <i class="fa-solid fa-id-badge text-brand-orange"></i>
+                            <span class="truncate">Livreur : <strong>${order.driver}</strong></span>
+                        </div>
+
+                        <button type="button" onclick="validateDeliveryOrder('${order.id}')" class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow transition-all flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-shield-check"></i>
+                            <span>Valider la livraison effectuée</span>
+                        </button>
+                    </div>
+                `).join('');
+            }
+
+            // 3. Mise à jour des compteurs Gestionnaire
+            const totalValidatedRevenue = validatedOrders.reduce((sum, o) => sum + o.amount, 0);
+            document.getElementById('mgr-stat-pending').textContent = pendingOrders.length;
+            document.getElementById('mgr-stat-accepted').textContent = acceptedOrders.length;
+            document.getElementById('mgr-stat-validated').textContent = validatedOrders.length;
+            document.getElementById('mgr-stat-revenue').textContent = totalValidatedRevenue.toLocaleString('fr-FR') + ' FCFA';
+
+            // 4. Énumérateur par Livreur (Tableau Gestionnaire)
+            const summaryBody = document.getElementById('manager-driver-summary-body');
+            summaryBody.innerHTML = registeredDrivers.map(driverName => {
+                const driverAccepted = acceptedOrders.filter(o => o.driver === driverName);
+                const driverValidated = validatedOrders.filter(o => o.driver === driverName);
+                const totalTaken = driverAccepted.length + driverValidated.length;
+                const driverRevenue = driverValidated.reduce((sum, o) => sum + o.amount, 0);
+
+                return `
+                    <tr class="hover:bg-slate-50/80 transition-colors">
+                        <td class="py-4 px-6 font-bold text-navy-900">
+                            <div class="flex items-center gap-2.5">
+                                <span class="w-8 h-8 rounded-full bg-navy-900 text-brand-orange flex items-center justify-center text-xs font-extrabold">
+                                    <i class="fa-solid fa-motorcycle"></i>
+                                </span>
+                                <span>${driverName}</span>
+                            </div>
+                        </td>
+                        <td class="py-4 px-6 text-center font-bold text-slate-700">${totalTaken}</td>
+                        <td class="py-4 px-6 text-center">
+                            <span class="px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 font-bold text-xs">${driverAccepted.length}</span>
+                        </td>
+                        <td class="py-4 px-6 text-center">
+                            <span class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 font-extrabold text-xs">${driverValidated.length} validée(s)</span>
+                        </td>
+                        <td class="py-4 px-6 text-right font-display font-extrabold text-navy-900">
+                            ${driverRevenue.toLocaleString('fr-FR')} FCFA
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            // 5. Journal complet des livraisons acceptées & validées (filtrable par livreur)
+            const filterDriver = document.getElementById('mgr-filter-driver').value;
+            const handledOrders = deliveriesStore.filter(o => {
+                const isHandled = o.status === 'accepted' || o.status === 'validated';
+                if (!isHandled) return false;
+                if (filterDriver !== 'ALL' && o.driver !== filterDriver) return false;
+                return true;
+            });
+
+            const allOrdersBody = document.getElementById('manager-all-orders-body');
+            if (handledOrders.length === 0) {
+                allOrdersBody.innerHTML = `
+                    <tr>
+                        <td colspan="7" class="py-8 px-6 text-center text-slate-400 text-sm">
+                            Aucune livraison acceptée ou validée pour ce filtre.
+                        </td>
+                    </tr>
+                `;
+            } else {
+                allOrdersBody.innerHTML = handledOrders.map(order => {
+                    const statusBadge = order.status === 'validated'
+                        ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-bold text-xs"><i class="fa-solid fa-circle-check"></i> Validée</span>`
+                        : `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-blue-100 text-blue-800 font-bold text-xs"><i class="fa-solid fa-motorcycle"></i> Acceptée</span>`;
+
+                    return `
+                        <tr class="hover:bg-slate-50/80 transition-colors">
+                            <td class="py-4 px-6 font-mono font-bold text-xs text-navy-900">
+                                #${order.id}<br><span class="text-slate-400 font-sans font-normal">${order.time}</span>
+                            </td>
+                            <td class="py-4 px-6">
+                                <div class="font-bold text-navy-900 text-xs">${order.service}</div>
+                                <div class="text-xs text-slate-500">${order.detail}</div>
+                            </td>
+                            <td class="py-4 px-6 text-xs text-slate-700">
+                                <div><span class="text-emerald-600 font-bold">De :</span> ${order.origin}</div>
+                                <div><span class="text-brand-orange font-bold">À :</span> ${order.destination}</div>
+                            </td>
+                            <td class="py-4 px-6 text-xs">
+                                <div class="font-bold text-navy-900">${order.clientName}</div>
+                                <div class="text-slate-500">${order.clientPhone}</div>
+                            </td>
+                            <td class="py-4 px-6 text-xs font-bold text-navy-900">${order.driver}</td>
+                            <td class="py-4 px-6 text-center">${statusBadge}</td>
+                            <td class="py-4 px-6 text-right font-display font-extrabold text-navy-900">${order.amount.toLocaleString('fr-FR')} FCFA</td>
+                        </tr>
+                    `;
+                }).join('');
+            }
         }
 
         // Initialisation au chargement de la page
         window.addEventListener('DOMContentLoaded', () => {
             setSimulatorMode('colis');
+            renderAllDeliverySpaces();
         });
     </script>
 </body>
