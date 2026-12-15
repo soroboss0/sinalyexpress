@@ -307,11 +307,11 @@
                                 <div class="flex items-center justify-between bg-slate-50 p-2.5 rounded-xl border border-slate-200/70">
                                     <div class="flex items-center gap-2.5">
                                         <div class="w-9 h-9 rounded-full bg-navy-800 text-white flex items-center justify-center font-bold text-xs">
-                                            AK
+                                            SE
                                         </div>
                                         <div>
-                                            <div class="text-xs font-bold text-navy-900">Abdoulaye K. <span class="text-amber-500 ml-1">★ 4.9</span></div>
-                                            <div class="text-[11px] text-slate-500">Moto Yamaha • MAN-4892-CI</div>
+                                            <div class="text-xs font-bold text-navy-900">Coursier SINALY <span class="text-amber-500 ml-1">★ 4.9</span></div>
+                                            <div class="text-[11px] text-slate-500">Moto Express • Man, CI</div>
                                         </div>
                                     </div>
                                     <div class="flex gap-1.5">
@@ -544,6 +544,7 @@
                                     <option value="koko" data-lat="7.419" data-lng="-7.558">Man — Quartier Kôkô / Air France</option>
                                     <option value="campus" data-lat="7.392" data-lng="-7.535">Man — Université Polytechnique / CAFOP</option>
                                     <option value="cascades" data-lat="7.428" data-lng="-7.571">Man — Route des Cascades / Camp Sea</option>
+                                    <option value="kassiapleu" data-lat="7.382" data-lng="-7.568">Man — Kassiapleu (2 000 FCFA)</option>
                                 </select>
                             </div>
                         </div>
@@ -626,16 +627,8 @@
                                 <div id="res-total" class="font-display font-extrabold text-base sm:text-lg text-brand-orange">1 000 FCFA</div>
                             </div>
                         </div>
-
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            <button type="button" id="publish-order-btn" onclick="publishDeliveryRequest()" class="w-full py-4 px-4 rounded-2xl bg-brand-orange hover:bg-brand-hover text-white font-bold text-sm shadow-lg shadow-brand-orange/30 transition-all flex items-center justify-center gap-2">
-                                <i class="fa-solid fa-paper-plane"></i>
-                                <span>Publier la demande</span>
-                            </button>
-                            <button type="button" id="start-tracking-btn" onclick="startLiveTrackingSimulation()" class="w-full py-4 px-4 rounded-2xl bg-navy-900 hover:bg-navy-700 border border-white/15 text-white font-bold text-sm transition-all flex items-center justify-center gap-2">
-                                <i class="fa-solid fa-satellite-dish text-brand-orange"></i>
-                                <span>Aperçu trajet GPS</span>
-                            </button>
+                        <div id="res-delivery-breakdown" class="text-center text-xs text-slate-400">
+                            Frais de course : <strong class="text-white">1 000 FCFA</strong> (Zone urbaine Man)
                         </div>
 
                         <!-- Bandeau de notification en direct côté Client -->
@@ -831,25 +824,40 @@
 
                 <!-- Formulaire 2 : Choix / Personnalisation initiale du code par le livreur ou le gestionnaire -->
                 <form id="ops-setup-form" onsubmit="handleInitialCodeChoice(event)" class="hidden space-y-4">
-                    <div>
+                    <div id="setup-manager-select-wrapper" class="hidden">
                         <label for="setup-account-select" class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
-                            Sélectionnez votre profil *
+                            Compte Gestionnaire *
                         </label>
                         <select id="setup-account-select" class="w-full bg-navy-950 border border-white/15 rounded-xl py-3 px-4 text-sm text-white font-semibold focus:outline-none focus:border-brand-orange">
-                            <!-- Options générées dynamiquement selon l'onglet (Livreurs ou Gestionnaire) -->
+                            <option value="manager_main">🛡️ Gestionnaire Principal SINALY EXPRESS</option>
                         </select>
                     </div>
 
-                    <div>
+                    <div id="setup-driver-fields" class="space-y-3">
+                        <div>
+                            <label for="setup-driver-name" class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+                                Votre Nom & Prénoms (Livreur) *
+                            </label>
+                            <input type="text" id="setup-driver-name" placeholder="Ex : Koné Ibrahim" class="w-full bg-navy-950 border border-white/15 rounded-xl py-3 px-4 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-brand-orange">
+                        </div>
+                        <div>
+                            <label for="setup-driver-plate" class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+                                Immatriculation / Véhicule (facultatif)
+                            </label>
+                            <input type="text" id="setup-driver-plate" placeholder="Ex : Moto MAN-1234-CI" class="w-full bg-navy-950 border border-white/15 rounded-xl py-3 px-4 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-brand-orange">
+                        </div>
+                    </div>
+
+                    <div id="setup-current-code-wrapper" class="hidden">
                         <label for="setup-current-code" class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
-                            Code actuel (si déjà défini)
+                            Code actuel du Gestionnaire
                         </label>
-                        <input type="password" id="setup-current-code" placeholder="Laissez vide si 1ère configuration" class="w-full bg-navy-950 border border-white/15 rounded-xl py-3 px-4 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-brand-orange font-mono">
+                        <input type="password" id="setup-current-code" placeholder="Saisissez le code gestionnaire actuel" class="w-full bg-navy-950 border border-white/15 rounded-xl py-3 px-4 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-brand-orange font-mono">
                     </div>
 
                     <div>
                         <label for="setup-new-code" class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
-                            Nouveau code choisi (8 caractères minimum) *
+                            Votre code personnel (8 caractères minimum) *
                         </label>
                         <div class="relative">
                             <input type="password" id="setup-new-code" minlength="8" required placeholder="Ex : MONCODE2026 (min. 8 car.)" class="w-full bg-navy-950 border border-white/15 rounded-xl py-3 pl-4 pr-11 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-brand-orange font-mono">
@@ -861,9 +869,9 @@
 
                     <div>
                         <label for="setup-confirm-code" class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
-                            Confirmez votre nouveau code *
+                            Confirmez votre code *
                         </label>
-                        <input type="password" id="setup-confirm-code" minlength="8" required placeholder="Répétez le nouveau code" class="w-full bg-navy-950 border border-white/15 rounded-xl py-3 px-4 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-brand-orange font-mono">
+                        <input type="password" id="setup-confirm-code" minlength="8" required placeholder="Répétez votre code" class="w-full bg-navy-950 border border-white/15 rounded-xl py-3 px-4 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-brand-orange font-mono">
                     </div>
 
                     <p id="setup-error-msg" class="hidden text-xs text-rose-400 font-semibold">
@@ -872,7 +880,7 @@
 
                     <button type="submit" class="w-full py-3.5 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-lg transition-all flex items-center justify-center gap-2">
                         <i class="fa-solid fa-check-double"></i>
-                        <span>Enregistrer mon code et me connecter</span>
+                        <span>Créer mon accès et me connecter</span>
                     </button>
                 </form>
 
@@ -890,20 +898,17 @@
                         <div class="flex flex-wrap items-center justify-center lg:justify-start gap-2">
                             <span id="driver-session-role-badge" class="text-xs font-bold uppercase tracking-wider text-brand-orange">Session Livreur Authentifiée</span>
                             <span class="text-xs text-slate-500">•</span>
-                            <span id="driver-session-user-label" class="text-xs font-bold text-emerald-400">Abdoulaye Koné (MAN-4892-CI)</span>
+                            <span id="driver-session-user-label" class="text-xs font-bold text-emerald-400">Livreur connecté</span>
                         </div>
                         <h3 class="font-display font-extrabold text-xl">Demandes de livraison disponibles à Man</h3>
                         <p class="text-xs text-slate-400">Dès que vous cliquez sur « Accepter la livraison », le client reçoit immédiatement une notification avec l'identité du coursier.</p>
                     </div>
 
                     <div class="flex flex-col sm:flex-row items-center gap-3 w-full lg:w-auto">
-                        <div class="w-full sm:w-64">
+                        <div id="driver-select-wrapper" class="w-full sm:w-64">
                             <label for="active-driver-select" class="block text-[11px] font-semibold text-slate-400 mb-1">Livreur attribué :</label>
                             <select id="active-driver-select" class="w-full bg-navy-800 border border-white/15 rounded-xl px-4 py-3 text-sm text-white font-semibold focus:outline-none focus:border-brand-orange disabled:opacity-75 disabled:cursor-not-allowed">
-                                <option value="Abdoulaye Koné (MAN-4892-CI)">Abdoulaye Koné • Moto (MAN-4892-CI)</option>
-                                <option value="Kouassi Martial (MAN-7410-CI)">Kouassi Martial • Moto (MAN-7410-CI)</option>
-                                <option value="Traoré Seydou (MAN-3105-CI)">Traoré Seydou • Moto (MAN-3105-CI)</option>
-                                <option value="Bamba Moussa (MAN-9021-CI)">Bamba Moussa • Tricycle (MAN-9021-CI)</option>
+                                <!-- Options générées dynamiquement selon les livreurs inscrits -->
                             </select>
                         </div>
                         <button type="button" onclick="openChangeCodeModal()" class="w-full sm:w-auto flex items-center justify-center gap-2 bg-navy-800 hover:bg-navy-700 border border-white/15 text-brand-orange px-4 py-3 rounded-xl text-xs font-bold self-end transition-colors">
@@ -1017,10 +1022,6 @@
                             <label for="mgr-filter-driver" class="text-xs font-bold text-slate-500">Filtrer :</label>
                             <select id="mgr-filter-driver" onchange="renderAllDeliverySpaces()" class="bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-xs font-bold text-navy-900 focus:outline-none focus:border-brand-orange">
                                 <option value="ALL">Tous les livreurs</option>
-                                <option value="Abdoulaye Koné (MAN-4892-CI)">Abdoulaye Koné</option>
-                                <option value="Kouassi Martial (MAN-7410-CI)">Kouassi Martial</option>
-                                <option value="Traoré Seydou (MAN-3105-CI)">Traoré Seydou</option>
-                                <option value="Bamba Moussa (MAN-9021-CI)">Bamba Moussa</option>
                             </select>
                         </div>
                     </div>
@@ -1218,11 +1219,12 @@
                             <div>
                                 <label class="block text-xs font-semibold text-slate-300 mb-1.5">Zone / Quartier principal à Man *</label>
                                 <select class="w-full bg-navy-800 border border-white/15 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-brand-orange">
-                                    <option>Commerce / Grand Marché</option>
-                                    <option>Libreville / Domoraud</option>
-                                    <option>Grand Gbapleu / Petit Gbapleu</option>
-                                    <option>Kôkô / Air France / Camp Sea</option>
-                                    <option>Campus Universitaire / CAFOP</option>
+                                    <option>Commerce / Grand Marché / Dioulabougou</option>
+                                    <option>Libreville / Domoraud / Thérèse</option>
+                                    <option>Grand Gbapleu / Petit Gbapleu / 15 Ans</option>
+                                    <option>Kôkô / Air France / Kennedy / Belleville</option>
+                                    <option>Campus Universitaire / CAFOP / Sari</option>
+                                    <option>Sorties de ville (Cascades, Camp Sea, Danané, Biankouma, Zélé)</option>
                                     <option>Toute la ville de Man</option>
                                 </select>
                             </div>
@@ -1406,11 +1408,11 @@
                     <!-- FAQ 1 -->
                     <div class="bg-white rounded-2xl border border-slate-200/80 overflow-hidden">
                         <button type="button" onclick="toggleFaq(this)" class="w-full px-6 py-5 text-left flex items-center justify-between gap-4 font-bold text-navy-900 hover:text-brand-orange transition-colors">
-                            <span>Quels sont les tarifs d'envoi de colis avec SINALY EXPRESS ?</span>
+                            <span>Quels sont les tarifs d'envoi de colis et de livraison à Man ?</span>
                             <i class="fa-solid fa-chevron-down text-sm text-brand-orange transition-transform duration-300"></i>
                         </button>
                         <div class="px-6 pb-5 text-sm text-slate-600 leading-relaxed hidden">
-                            Nos tarifs d'expédition de colis sont simples et transparents : <strong>1 000 FCFA</strong> pour l'envoi d'un document ou d'un petit colis, et <strong>1 500 FCFA</strong> pour un colis moyen. Le montant exact s'affiche toujours avant la validation de votre commande, sans frais cachés.
+                            Dans les quartiers du centre-ville de Man, nos tarifs sont de <strong>1 000 FCFA</strong> pour un document ou petit colis (ainsi que pour la livraison d'un repas), et <strong>1 500 FCFA</strong> pour un colis moyen. Pour les <strong>quartiers bien éloignés situés aux sorties de la ville</strong> (Route des Cascades, Camp Sea, sortie Danané, sortie Biankouma, sortie Facobly/Logoualé, Zélé/Aérodrome), le tarif de livraison est fixé à <strong>2 000 FCFA</strong>.
                         </div>
                     </div>
 
@@ -1711,19 +1713,31 @@
 
         const originOptions = {
             colis: [
-                { value: 'commerce', label: 'Man — Quartier Commerce / Gare Routière', lat: 7.411, lng: -7.554 },
-                { value: 'libreville', label: 'Man — Quartier Libreville', lat: 7.416, lng: -7.546 },
-                { value: 'gbapleu', label: 'Man — Grand Gbapleu / Petit Gbapleu', lat: 7.401, lng: -7.562 },
-                { value: 'domoraud', label: 'Man — Quartier Domoraud', lat: 7.406, lng: -7.543 },
-                { value: 'koko', label: 'Man — Quartier Kôkô / Air France', lat: 7.419, lng: -7.558 },
-                { value: 'campus', label: 'Man — Campus Universitaire', lat: 7.392, lng: -7.535 }
+                { value: 'commerce', zone: 'standard', label: 'Man — Quartier Commerce / Gare Routière', lat: 7.411, lng: -7.554 },
+                { value: 'libreville', zone: 'standard', label: 'Man — Quartier Libreville', lat: 7.416, lng: -7.546 },
+                { value: 'gbapleu', zone: 'standard', label: 'Man — Grand Gbapleu / Petit Gbapleu', lat: 7.401, lng: -7.562 },
+                { value: 'domoraud', zone: 'standard', label: 'Man — Quartier Domoraud / Thérèse', lat: 7.406, lng: -7.543 },
+                { value: 'koko', zone: 'standard', label: 'Man — Quartier Kôkô / Air France', lat: 7.419, lng: -7.558 },
+                { value: 'dioulabougou', zone: 'standard', label: 'Man — Dioulabougou / Lycée Moderne', lat: 7.413, lng: -7.551 },
+                { value: 'kennedy', zone: 'standard', label: 'Man — Quartier Kennedy / Château', lat: 7.415, lng: -7.560 },
+                { value: 'quinze_ans', zone: 'standard', label: 'Man — Quartier 15 Ans / Gbepleu', lat: 7.408, lng: -7.557 },
+                { value: 'belleville', zone: 'standard', label: 'Man — Belleville / Doyagouiné', lat: 7.421, lng: -7.549 },
+                { value: 'sari', zone: 'standard', label: 'Man — Sari / Quartier Administratif', lat: 7.404, lng: -7.550 },
+                { value: 'campus', zone: 'standard', label: 'Man — Université Polytechnique / CAFOP', lat: 7.392, lng: -7.535 },
+                { value: 'cascades_campsea', zone: 'remote', label: 'Man — Route des Cascades / Camp Sea (Sortie Ouest — 2 000 F)', lat: 7.432, lng: -7.575 },
+                { value: 'route_danane', zone: 'remote', label: 'Man — Sortie Route de Danané / Grand-Zia (2 000 F)', lat: 7.395, lng: -7.582 },
+                { value: 'route_biankouma', zone: 'remote', label: 'Man — Sortie Route de Biankouma / Odienné / Krikouma (2 000 F)', lat: 7.436, lng: -7.548 },
+                { value: 'route_facobly', zone: 'remote', label: 'Man — Sortie Route de Facobly / Logoualé / Blapleu (2 000 F)', lat: 7.418, lng: -7.522 },
+                { value: 'route_duekoue', zone: 'remote', label: 'Man — Sortie Route de Duékoué / Zélé / Aérodrome (2 000 F)', lat: 7.382, lng: -7.528 },
+                { value: 'dompleu_periph', zone: 'remote', label: 'Man — Dompleu / Bantégouin / Périphérie Sud (2 000 F)', lat: 7.390, lng: -7.568 }
             ],
             repas: [
-                { value: 'commerce', label: 'Maquis Le Tonkpi — Quartier Commerce', lat: 7.411, lng: -7.554 },
-                { value: 'libreville', label: 'Saveurs des 18 Montagnes — Libreville', lat: 7.416, lng: -7.546 },
-                { value: 'gbapleu', label: 'Braise d\'Or Grill — Grand Gbapleu', lat: 7.401, lng: -7.562 },
-                { value: 'domoraud', label: 'Espace Garba & Poulet — Domoraud', lat: 7.406, lng: -7.543 },
-                { value: 'cascades', label: 'Resto La Cascade — Route des Cascades', lat: 7.428, lng: -7.571 }
+                { value: 'commerce', zone: 'standard', label: 'Maquis Le Tonkpi — Quartier Commerce', lat: 7.411, lng: -7.554 },
+                { value: 'libreville', zone: 'standard', label: 'Saveurs des 18 Montagnes — Libreville', lat: 7.416, lng: -7.546 },
+                { value: 'gbapleu', zone: 'standard', label: 'BIJOU Restaurant & Grill — Grand Gbapleu', lat: 7.401, lng: -7.562 },
+                { value: 'domoraud', zone: 'standard', label: 'Espace Garba & Poulet — Domoraud', lat: 7.406, lng: -7.543 },
+                { value: 'koko', zone: 'standard', label: 'Délice d\'Air France — Quartier Kôkô', lat: 7.419, lng: -7.558 },
+                { value: 'cascades_campsea', zone: 'remote', label: 'Resto La Cascade — Route des Cascades / Camp Sea (Sortie — 2 000 F)', lat: 7.432, lng: -7.575 }
             ]
         };
 
@@ -1759,6 +1773,7 @@
                     const optionEl = document.createElement('option');
                     optionEl.value = opt.value;
                     optionEl.textContent = opt.label;
+                    optionEl.dataset.zone = opt.zone || 'standard';
                     optionEl.dataset.lat = opt.lat;
                     optionEl.dataset.lng = opt.lng;
                     originSelect.appendChild(optionEl);
@@ -1767,17 +1782,25 @@
 
             calculateSimulation();
         }
+        function isRemoteOutskirtRoute() {
+            const originSelect = document.getElementById('sim-origin');
+            const destSelect = document.getElementById('sim-destination');
+            if (!originSelect || !destSelect || originSelect.selectedIndex < 0 || destSelect.selectedIndex < 0) return false;
+            const origZone = originSelect.options[originSelect.selectedIndex].dataset.zone || 'standard';
+            const destZone = destSelect.options[destSelect.selectedIndex].dataset.zone || 'standard';
+            return origZone === 'remote' || destZone === 'remote';
+        }
 
-        function selectPackageSize(size, price) {
-            selectedPackagePrice = price;
-            document.querySelectorAll('.pkg-btn').forEach(btn => {
-                if (btn.dataset.size === size) {
-                    btn.className = 'pkg-btn py-2.5 px-2 rounded-xl border border-brand-orange bg-brand-orange/20 text-white text-xs font-bold text-center transition-all';
-                } else {
-                    btn.className = 'pkg-btn py-2.5 px-2 rounded-xl border border-white/10 bg-navy-900 text-slate-300 text-xs font-bold text-center transition-all hover:border-white/30';
-                }
-            });
-            calculateSimulation();
+        function getComputedDeliveryPrice() {
+            const isRemote = isRemoteOutskirtRoute();
+            if (currentSimMode === 'colis') {
+                return isRemote ? 2000 : selectedPackagePrice;
+            } else {
+                const mealSelect = document.getElementById('sim-meal');
+                const mealPrice = mealSelect ? (parseInt(mealSelect.value, 10) || 3500) : 3500;
+                const deliveryFee = isRemote ? 2000 : 1000;
+                return mealPrice + deliveryFee;
+            }
         }
 
         function calculateSimulation() {
@@ -1803,13 +1826,15 @@
             const roundedDist = distKm.toFixed(1).replace('.', ',');
             const etaMin = Math.max(8, Math.round(distKm * 3.2 + 5));
 
+            const isKassiapleu = destOpt.value === 'kassiapleu';
             let totalPrice = 0;
             if (currentSimMode === 'colis') {
-                totalPrice = selectedPackagePrice;
+                totalPrice = isKassiapleu ? 2000 : selectedPackagePrice;
             } else {
                 const mealSelect = document.getElementById('sim-meal');
                 const mealPrice = mealSelect ? (parseInt(mealSelect.value, 10) || 3500) : 3500;
-                totalPrice = mealPrice + 1000;
+                const deliveryFee = isKassiapleu ? 2000 : 1000;
+                totalPrice = mealPrice + deliveryFee;
             }
 
             const resDist = document.getElementById('res-distance');
@@ -1825,7 +1850,7 @@
 
             const stepsData = [
                 { pos: { left: '16%', top: '76%' }, bubble: 'Recherche d\'un livreur à Man...', headline: 'Recherche du coursier SINALY EXPRESS le plus proche...', counter: 'Étape 1 / 6' },
-                { pos: { left: '24%', top: '70%' }, bubble: 'Abdoulaye K. assigné !', headline: 'Livreur assigné : Abdoulaye K. (Moto MAN-4892-CI)', counter: 'Étape 2 / 6' },
+                { pos: { left: '24%', top: '70%' }, bubble: 'Coursier assigné !', headline: 'Livreur assigné : Coursier SINALY EXPRESS (Man)', counter: 'Étape 2 / 6' },
                 { pos: { left: '36%', top: '61%' }, bubble: 'En route vers le point de retrait', headline: 'Votre livreur se dirige vers le point de retrait à Man', counter: 'Étape 3 / 6' },
                 { pos: { left: '52%', top: '49%' }, bubble: 'Colis / Repas récupéré !', headline: 'Commande récupérée et sécurisée par le livreur', counter: 'Étape 4 / 6' },
                 { pos: { left: '70%', top: '34%' }, bubble: 'En route vers votre adresse...', headline: 'Livraison en cours vers votre quartier à Man', counter: 'Étape 5 / 6' },
@@ -1877,15 +1902,8 @@
         }
 
         // --- 4. ESPACE LIVREURS EN ATTENTE, NOTIFICATIONS CLIENT & ÉNUMÉRATEUR GESTIONNAIRE ---
-        const registeredDrivers = [
-            "Abdoulaye Koné (MAN-4892-CI)",
-            "Kouassi Martial (MAN-7410-CI)",
-            "Traoré Seydou (MAN-3105-CI)",
-            "Bamba Moussa (MAN-9021-CI)"
-        ];
-
-        // Profils & Codes d'accès personnalisables (minimum 8 caractères obligatoires)
-        const STORAGE_KEY_ACCOUNTS = 'sinaly_express_ops_profiles_v1';
+        // Aucun livreur pré-enregistré et boîtes initialisées à vide
+        const STORAGE_KEY_ACCOUNTS = 'sinaly_express_ops_profiles_clean_v3';
 
         const defaultOpsProfiles = [
             {
@@ -1894,46 +1912,22 @@
                 name: "Gestionnaire Principal SINALY EXPRESS",
                 driverProfile: null,
                 code: "GESTION2026"
-            },
-            {
-                id: "driver_abdou",
-                role: "driver",
-                name: "Abdoulaye Koné",
-                driverProfile: "Abdoulaye Koné (MAN-4892-CI)",
-                code: "ABDOU4892"
-            },
-            {
-                id: "driver_martial",
-                role: "driver",
-                name: "Kouassi Martial",
-                driverProfile: "Kouassi Martial (MAN-7410-CI)",
-                code: "MARTIAL74"
-            },
-            {
-                id: "driver_seydou",
-                role: "driver",
-                name: "Traoré Seydou",
-                driverProfile: "Traoré Seydou (MAN-3105-CI)",
-                code: "SEYDOU310"
-            },
-            {
-                id: "driver_bamba",
-                role: "driver",
-                name: "Bamba Moussa",
-                driverProfile: "Bamba Moussa (MAN-9021-CI)",
-                code: "BAMBA9021"
             }
         ];
 
         function loadOpsProfiles() {
             try {
+                // Nettoyer d'éventuelles anciennes versions contenant des profils livreurs enregistrés
+                localStorage.removeItem('sinaly_express_ops_profiles_v1');
+                localStorage.removeItem('sinaly_express_ops_profiles_v2');
+
                 const saved = localStorage.getItem(STORAGE_KEY_ACCOUNTS);
                 if (saved) {
                     const parsed = JSON.parse(saved);
                     if (Array.isArray(parsed) && parsed.length > 0) return parsed;
                 }
             } catch (e) {
-                // Fallback sur les profils par défaut
+                // Fallback sur le profil gestionnaire par défaut
             }
             return JSON.parse(JSON.stringify(defaultOpsProfiles));
         }
@@ -1951,54 +1945,8 @@
         let currentOpsSession = null;  // { id, code, role, name, driverProfile }
         let activeClientOrderId = null;
 
-        // Stockage partagé des demandes de livraison
-        let deliveriesStore = [
-            {
-                id: "CMD-101",
-                time: "14:10",
-                service: "Colis Express",
-                detail: "Petit colis (1 000 FCFA)",
-                origin: "Man — Quartier Commerce / Gare Routière",
-                destination: "Man — Quartier Libreville",
-                clientName: "Konan Aristide",
-                clientPhone: "07 48 21 90 11",
-                payment: "Wave Mobile Money",
-                amount: 1000,
-                pin: "3914",
-                status: "pending",
-                driver: null
-            },
-            {
-                id: "CMD-102",
-                time: "14:18",
-                service: "Repas & Resto",
-                detail: "Poulet Braisé + Attiéké & Alloco",
-                origin: "Maquis Le Tonkpi — Quartier Commerce",
-                destination: "Man — Grand Gbapleu / Petit Gbapleu",
-                clientName: "Coulibaly Fatou",
-                clientPhone: "05 64 12 88 30",
-                payment: "Orange Money",
-                amount: 4500,
-                pin: "7205",
-                status: "pending",
-                driver: null
-            },
-            {
-                id: "CMD-103",
-                time: "13:45",
-                service: "Colis Express",
-                detail: "Colis moyen (1 500 FCFA)",
-                origin: "Man — Quartier Kôkô / Air France",
-                destination: "Man — Université Polytechnique / CAFOP",
-                clientName: "Diallo Mamadou",
-                clientPhone: "01 40 77 19 52",
-                payment: "Espèces à la livraison (Cash)",
-                amount: 1500,
-                pin: "6180",
-                status: "validated",
-                driver: "Abdoulaye Koné (MAN-4892-CI)"
-            }
-        ];
+        // Boîte des demandes de livraison entièrement vidée au démarrage
+        let deliveriesStore = [];
 
         // Signal sonore doux lors d'une notification client
         function playNotificationChime() {
@@ -2031,17 +1979,21 @@
             const clientPhoneInput = document.getElementById('sim-client-phone');
 
             const origText = originSelect.options[originSelect.selectedIndex].textContent;
-            const destText = destSelect.options[destSelect.selectedIndex].textContent;
+            const destOpt = destSelect.options[destSelect.selectedIndex];
+            const destText = destOpt.textContent;
+            const isKassiapleu = destOpt.value === 'kassiapleu';
             const paymentText = paymentSelect.value;
             const clientName = (clientNameInput.value || '').trim() || 'Client Man';
             const clientPhone = (clientPhoneInput.value || '').trim() || '07 00 00 00 00';
 
             let serviceLabel = 'Colis Express';
             let detailLabel = 'Petit colis (1 000 FCFA)';
-            let totalAmount = selectedPackagePrice;
+            let totalAmount = isKassiapleu ? 2000 : selectedPackagePrice;
 
             if (currentSimMode === 'colis') {
-                if (selectedPackagePrice === 1500) {
+                if (isKassiapleu) {
+                    detailLabel = 'Zone Kassiapleu (2 000 FCFA)';
+                } else if (selectedPackagePrice === 1500) {
                     detailLabel = 'Colis moyen (1 500 FCFA)';
                 } else {
                     detailLabel = 'Document / Petit colis (1 000 FCFA)';
@@ -2051,7 +2003,8 @@
                 const mealSelect = document.getElementById('sim-meal');
                 detailLabel = mealSelect.options[mealSelect.selectedIndex].textContent.split('—')[0].trim();
                 const mealPrice = parseInt(mealSelect.value, 10) || 3500;
-                totalAmount = mealPrice + 1000;
+                const deliveryFee = isKassiapleu ? 2000 : 1000;
+                totalAmount = mealPrice + deliveryFee;
             }
 
             const now = new Date();
@@ -2101,7 +2054,7 @@
             const driverSelect = document.getElementById('active-driver-select');
             const chosenDriver = currentOpsSession.role === 'driver'
                 ? currentOpsSession.driverProfile
-                : (driverSelect ? driverSelect.value : registeredDrivers[0]);
+                : (driverSelect && driverSelect.value ? driverSelect.value : currentOpsSession.name);
 
             order.status = 'accepted';
             order.driver = chosenDriver;
@@ -2188,32 +2141,59 @@
         }
 
         function populateSetupAccountSelect() {
-            const selectEl = document.getElementById('setup-account-select');
-            if (!selectEl) return;
+            const mgrWrapper = document.getElementById('setup-manager-select-wrapper');
+            const driverFields = document.getElementById('setup-driver-fields');
+            const currentCodeWrapper = document.getElementById('setup-current-code-wrapper');
+            const driverNameInput = document.getElementById('setup-driver-name');
 
-            const availableProfiles = currentOpsTab === 'manager'
-                ? opsProfiles.filter(p => p.role === 'manager')
-                : opsProfiles;
-
-            selectEl.innerHTML = availableProfiles.map(p => `
-                <option value="${p.id}">${p.role === 'manager' ? '🛡️ ' + p.name : '🏍️ ' + p.driverProfile}</option>
-            `).join('');
+            if (currentOpsTab === 'manager') {
+                if (mgrWrapper) mgrWrapper.classList.remove('hidden');
+                if (driverFields) driverFields.classList.add('hidden');
+                if (currentCodeWrapper) currentCodeWrapper.classList.remove('hidden');
+                if (driverNameInput) driverNameInput.required = false;
+            } else {
+                if (mgrWrapper) mgrWrapper.classList.add('hidden');
+                if (driverFields) driverFields.classList.remove('hidden');
+                if (currentCodeWrapper) currentCodeWrapper.classList.add('hidden');
+                if (driverNameInput) driverNameInput.required = true;
+            }
         }
 
         function renderAuthAccountsHint() {
             const hintEl = document.getElementById('auth-accounts-hint');
             if (!hintEl) return;
 
-            const filtered = currentOpsTab === 'manager'
-                ? opsProfiles.filter(p => p.role === 'manager')
-                : opsProfiles;
+            const driverCount = opsProfiles.filter(p => p.role === 'driver').length;
+            if (currentOpsTab === 'manager') {
+                hintEl.innerHTML = `
+                    <div class="text-slate-300"><i class="fa-solid fa-shield-halved text-emerald-400 mr-1"></i>Accès réservé au Gestionnaire principal.</div>
+                `;
+            } else {
+                hintEl.innerHTML = `
+                    <div class="text-slate-300"><i class="fa-solid fa-motorcycle text-brand-orange mr-1"></i><strong>${driverCount}</strong> livreur(s) enregistré(s). Nouveau livreur ? Cliquez sur <strong>« Choisir / Créer mon code »</strong> ci-dessus pour créer votre profil.</div>
+                `;
+            }
+        }
 
-            hintEl.innerHTML = `
-                <div class="font-bold text-slate-300 mb-1"><i class="fa-solid fa-circle-info text-brand-orange mr-1"></i>Codes actifs actuels (modifiables librement en 8+ caractères) :</div>
-                ${filtered.map(p => `
-                    <div>• <strong>${p.role === 'manager' ? 'Gestionnaire' : p.name} :</strong> <code class="bg-navy-950 px-2 py-0.5 rounded ${p.role === 'manager' ? 'text-emerald-400' : 'text-brand-orange'} select-all">${p.code}</code></div>
-                `).join('')}
-            `;
+        function syncDriverDropdowns() {
+            const drivers = opsProfiles.filter(p => p.role === 'driver');
+            const activeSelect = document.getElementById('active-driver-select');
+            const filterSelect = document.getElementById('mgr-filter-driver');
+
+            if (activeSelect) {
+                if (drivers.length === 0) {
+                    activeSelect.innerHTML = `<option value="${currentOpsSession ? currentOpsSession.name : 'Gestionnaire'}">${currentOpsSession ? currentOpsSession.name : 'Aucun livreur inscrit'}</option>`;
+                } else {
+                    activeSelect.innerHTML = drivers.map(d => `<option value="${d.driverProfile}">${d.driverProfile}</option>`).join('');
+                }
+            }
+
+            if (filterSelect) {
+                const prevVal = filterSelect.value || 'ALL';
+                filterSelect.innerHTML = `<option value="ALL">Tous les livreurs</option>` +
+                    drivers.map(d => `<option value="${d.driverProfile}">${d.name}</option>`).join('');
+                filterSelect.value = Array.from(filterSelect.options).some(o => o.value === prevVal) ? prevVal : 'ALL';
+            }
         }
 
         function updateOpsAccessVisibility() {
@@ -2228,6 +2208,7 @@
             if (errMsg) errMsg.classList.add('hidden');
             populateSetupAccountSelect();
             renderAuthAccountsHint();
+            syncDriverDropdowns();
 
             if (currentOpsTab === 'drivers') {
                 const hasDriverAccess = currentOpsSession && (currentOpsSession.role === 'driver' || currentOpsSession.role === 'manager');
@@ -2256,7 +2237,7 @@
                     authGate.classList.remove('hidden');
                     gateIcon.className = 'fa-solid fa-motorcycle';
                     gateTitle.textContent = 'Connexion Espace Livreurs';
-                    gateDesc.innerHTML = 'Cet espace est réservé aux <strong>livreurs agréés</strong> et au <strong>gestionnaire</strong>. Entrez votre code ou choisissez votre propre code de <strong>8 caractères minimum</strong>.';
+                    gateDesc.innerHTML = 'Cet espace est réservé aux <strong>livreurs</strong> et au <strong>gestionnaire</strong>. Entrez votre code ou cliquez sur <strong>« Choisir / Créer mon code »</strong> pour créer votre profil livreur (<strong>8 caractères minimum</strong>).';
                 }
             } else {
                 const hasManagerAccess = currentOpsSession && currentOpsSession.role === 'manager';
@@ -2270,7 +2251,7 @@
                     authGate.classList.remove('hidden');
                     gateIcon.className = 'fa-solid fa-user-shield';
                     gateTitle.textContent = 'Connexion Espace Gestionnaire';
-                    gateDesc.innerHTML = 'Accès strictement réservé au <strong>Gestionnaire SINALY EXPRESS</strong>. Entrez votre code ou définissez votre code administrateur (<strong>8 caractères minimum</strong>).';
+                    gateDesc.innerHTML = 'Accès strictement réservé au <strong>Gestionnaire SINALY EXPRESS</strong>. Entrez votre code administrateur (<strong>8 caractères minimum</strong>).';
                 }
             }
         }
@@ -2311,53 +2292,85 @@
 
         function handleInitialCodeChoice(e) {
             e.preventDefault();
-            const accountId = document.getElementById('setup-account-select').value;
-            const currentCodeInput = (document.getElementById('setup-current-code').value || '').trim();
             const newCode = (document.getElementById('setup-new-code').value || '').trim();
             const confirmCode = (document.getElementById('setup-confirm-code').value || '').trim();
             const errMsg = document.getElementById('setup-error-msg');
 
-            const profile = opsProfiles.find(p => p.id === accountId);
-            if (!profile) return;
-
-            if (currentCodeInput && currentCodeInput.toLowerCase() !== profile.code.toLowerCase()) {
-                errMsg.querySelector('span').textContent = 'Le code actuel saisi est incorrect.';
-                errMsg.classList.remove('hidden');
-                return;
-            }
-
             if (newCode.length < 8) {
-                errMsg.querySelector('span').textContent = 'Le nouveau code doit contenir au moins 8 caractères.';
+                errMsg.querySelector('span').textContent = 'Le code doit contenir au moins 8 caractères.';
                 errMsg.classList.remove('hidden');
                 return;
             }
 
             if (newCode !== confirmCode) {
-                errMsg.querySelector('span').textContent = 'La confirmation ne correspond pas au nouveau code.';
+                errMsg.querySelector('span').textContent = 'La confirmation ne correspond pas au code saisi.';
                 errMsg.classList.remove('hidden');
                 return;
             }
 
-            const codeAlreadyTaken = opsProfiles.some(p => p.id !== profile.id && p.code.toLowerCase() === newCode.toLowerCase());
-            if (codeAlreadyTaken) {
-                errMsg.querySelector('span').textContent = 'Ce code est déjà utilisé par un autre compte. Choisissez un code unique.';
-                errMsg.classList.remove('hidden');
-                return;
-            }
+            if (currentOpsTab === 'manager') {
+                const currentCodeInput = (document.getElementById('setup-current-code').value || '').trim();
+                const managerProfile = opsProfiles.find(p => p.role === 'manager');
+                if (!managerProfile) return;
 
-            profile.code = newCode;
-            saveOpsProfiles();
+                if (currentCodeInput.toLowerCase() !== managerProfile.code.toLowerCase()) {
+                    errMsg.querySelector('span').textContent = 'Le code actuel du Gestionnaire est incorrect.';
+                    errMsg.classList.remove('hidden');
+                    return;
+                }
+
+                const codeTaken = opsProfiles.some(p => p.id !== managerProfile.id && p.code.toLowerCase() === newCode.toLowerCase());
+                if (codeTaken) {
+                    errMsg.querySelector('span').textContent = 'Ce code est déjà utilisé. Choisissez un autre code.';
+                    errMsg.classList.remove('hidden');
+                    return;
+                }
+
+                managerProfile.code = newCode;
+                saveOpsProfiles();
+                currentOpsSession = { ...managerProfile };
+            } else {
+                const driverName = (document.getElementById('setup-driver-name').value || '').trim();
+                const driverPlate = (document.getElementById('setup-driver-plate').value || '').trim();
+
+                if (!driverName) {
+                    errMsg.querySelector('span').textContent = 'Veuillez renseigner votre nom et prénoms.';
+                    errMsg.classList.remove('hidden');
+                    return;
+                }
+
+                const codeAlreadyTaken = opsProfiles.some(p => p.code.toLowerCase() === newCode.toLowerCase());
+                if (codeAlreadyTaken) {
+                    errMsg.querySelector('span').textContent = 'Ce code est déjà utilisé par un autre utilisateur. Choisissez un code unique.';
+                    errMsg.classList.remove('hidden');
+                    return;
+                }
+
+                const label = driverPlate ? `${driverName} (${driverPlate})` : driverName;
+                const newDriverProfile = {
+                    id: 'driver_' + Date.now(),
+                    role: 'driver',
+                    name: driverName,
+                    driverProfile: label,
+                    code: newCode
+                };
+
+                opsProfiles.push(newDriverProfile);
+                saveOpsProfiles();
+                currentOpsSession = { ...newDriverProfile };
+            }
 
             document.getElementById('setup-current-code').value = '';
+            document.getElementById('setup-driver-name').value = '';
+            document.getElementById('setup-driver-plate').value = '';
             document.getElementById('setup-new-code').value = '';
             document.getElementById('setup-confirm-code').value = '';
             errMsg.classList.add('hidden');
 
-            currentOpsSession = { ...profile };
             switchAuthSubtab('login');
             updateOpsAccessVisibility();
             renderAllDeliverySpaces();
-            showToast(`Votre nouveau code personnel a été enregistré et votre session est ouverte !`, 'success');
+            showToast(`Profil enregistré et session ouverte pour ${currentOpsSession.name} !`, 'success');
         }
 
         function openChangeCodeModal() {
@@ -2573,75 +2586,76 @@
             // 4. Tableau Énumérateur par Livreur (Gestionnaire)
             const driverSummaryBody = document.getElementById('manager-driver-summary-body');
             if (driverSummaryBody) {
-                driverSummaryBody.innerHTML = registeredDrivers.map(driverName => {
-                    const driverAccepted = deliveriesStore.filter(o => o.driver === driverName && (o.status === 'accepted' || o.status === 'validated'));
-                    const driverInProgress = deliveriesStore.filter(o => o.driver === driverName && o.status === 'accepted');
-                    const driverValidated = deliveriesStore.filter(o => o.driver === driverName && o.status === 'validated');
-                    const driverTotalAmount = driverValidated.reduce((sum, o) => sum + o.amount, 0);
+                const activeDriverNames = Array.from(new Set([
+                    ...opsProfiles.filter(p => p.role === 'driver').map(p => p.driverProfile),
+                    ...deliveriesStore.filter(o => o.driver).map(o => o.driver)
+                ]));
 
-                    return `
-                        <tr class="hover:bg-slate-50/80 transition-colors">
-                            <td class="py-4 px-6 font-bold text-navy-900">
-                                <div class="flex items-center gap-2.5">
-                                    <span class="w-8 h-8 rounded-full bg-navy-900 text-brand-orange flex items-center justify-center text-xs font-extrabold">${driverName.slice(0, 2).toUpperCase()}</span>
-                                    <span>${driverName}</span>
-                                </div>
-                            </td>
-                            <td class="py-4 px-6 text-center font-bold text-slate-700">${driverAccepted.length}</td>
-                            <td class="py-4 px-6 text-center">
-                                <span class="px-2.5 py-1 rounded-full text-xs font-bold ${driverInProgress.length > 0 ? 'bg-blue-100 text-blue-700' : 'bg-slate-100 text-slate-500'}">${driverInProgress.length}</span>
-                            </td>
-                            <td class="py-4 px-6 text-center">
-                                <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-700">${driverValidated.length} validée(s)</span>
-                            </td>
-                            <td class="py-4 px-6 text-right font-display font-extrabold text-navy-900">${driverTotalAmount.toLocaleString('fr-FR')} FCFA</td>
-                        </tr>
-                    `;
-                }).join('');
-            }
-
-            // 5. Journal Complet des Livraisons Acceptées et Validées (Gestionnaire)
-            const allOrdersBody = document.getElementById('manager-all-orders-body');
-            const filterSelect = document.getElementById('mgr-filter-driver');
-            const filterVal = filterSelect ? filterSelect.value : 'ALL';
-
-            if (allOrdersBody) {
-                let trackedOrders = deliveriesStore.filter(o => o.status === 'accepted' || o.status === 'validated');
-                if (filterVal !== 'ALL') {
-                    trackedOrders = trackedOrders.filter(o => o.driver === filterVal);
-                }
-
-                if (trackedOrders.length === 0) {
-                    allOrdersBody.innerHTML = `
+                if (activeDriverNames.length === 0) {
+                    driverSummaryBody.innerHTML = `
                         <tr>
-                            <td colspan="7" class="py-8 px-6 text-center text-slate-400 text-xs">
-                                Aucune livraison acceptée ou validée pour ce filtre.
+                            <td colspan="5" class="py-8 px-6 text-center text-slate-400 text-xs">
+                                Aucun livreur inscrit ou actif pour le moment. Les statistiques apparaîtront dès qu'un livreur créera son accès et prendra une course.
                             </td>
                         </tr>`;
                 } else {
-                    allOrdersBody.innerHTML = trackedOrders.map(order => `
+                    driverSummaryBody.innerHTML = activeDriverNames.map(driverName => {
+                        const driverAccepted = deliveriesStore.filter(o => o.driver === driverName && (o.status === 'accepted' || o.status === 'validated'));
+                        const driverInProgress = deliveriesStore.filter(o => o.driver === driverName && o.status === 'accepted');
+                        const driverValidated = deliveriesStore.filter(o => o.driver === driverName && o.status === 'validated');
+                        const driverTotalAmount = driverValidated.reduce((sum, o) => sum + o.amount, 0);
+
+                        return `
+                            <tr class="hover:bg-slate-50/80 transition-colors">
+                                <td class="py-4 px-6 font-bold text-navy-900">
+                                    <div class="flex items-center gap-2.5">
+                                        <span class="w-8 h-8 rounded-full bg-navy-900 text-brand-orange flex items-center justify-center text-xs font-extrabold">${driverName.slice(0, 2).toUpperCase()}</span>
+                                        <span>${driverName}</span>
+                                    </div>
+                                </td>
+                                <td class="py-4 px-6 text-center font-bold text-slate-700">${driverAccepted.length}</td>
+                                <td class="py-4 px-6 text-center">
+                                    <span class="px-2.5 py-1 rounded-full text-xs font-bold ${driverInProgress.length > 0 ? 'bg-blue-100 text-blue-700' : 'bg-slate-100 text-slate-500'}">${driverInProgress.length}</span>
+                                </td>
+                                <td class="py-4 px-6 text-center">
+                                    <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-700">${driverValidated.length} validée(s)</span>
+                                </td>
+                                <td class="py-4 px-6 text-right font-display font-extrabold text-navy-900">${driverTotalAmount.toLocaleString('fr-FR')} FCFA</td>
+                            </tr>
+                        `;
+                    }).join('');
+                }
+            }
+
+            // 5. Historique complet des livraisons acceptées et validées (Gestionnaire)
+            const allOrdersBody = document.getElementById('manager-all-orders-body');
+            const filterDriverSelect = document.getElementById('mgr-filter-driver');
+            if (allOrdersBody) {
+                const selectedFilter = filterDriverSelect ? filterDriverSelect.value : 'ALL';
+                const processedOrders = deliveriesStore.filter(o =>
+                    (o.status === 'accepted' || o.status === 'validated') &&
+                    (selectedFilter === 'ALL' || o.driver === selectedFilter)
+                );
+
+                if (processedOrders.length === 0) {
+                    allOrdersBody.innerHTML = `
+                        <tr>
+                            <td colspan="7" class="py-8 px-6 text-center text-slate-400 text-xs">
+                                Aucune livraison acceptée ou validée enregistrée pour le moment.
+                            </td>
+                        </tr>`;
+                } else {
+                    allOrdersBody.innerHTML = processedOrders.map(order => `
                         <tr class="hover:bg-slate-50/80 transition-colors">
-                            <td class="py-4 px-6">
-                                <div class="font-mono font-bold text-xs text-navy-900">#${order.id}</div>
-                                <div class="text-[11px] text-slate-400">${order.time}</div>
-                            </td>
-                            <td class="py-4 px-6">
-                                <div class="font-bold text-xs text-navy-900">${order.service}</div>
-                                <div class="text-[11px] text-slate-500">${order.detail}</div>
-                            </td>
-                            <td class="py-4 px-6 text-xs text-slate-600">
-                                <div class="truncate max-w-[200px]"><strong>De :</strong> ${order.origin}</div>
-                                <div class="truncate max-w-[200px]"><strong>À :</strong> ${order.destination}</div>
-                            </td>
-                            <td class="py-4 px-6 text-xs">
-                                <div class="font-bold text-navy-900">${order.clientName}</div>
-                                <div class="text-slate-500">${order.clientPhone}</div>
-                            </td>
-                            <td class="py-4 px-6 text-xs font-semibold text-navy-900">${order.driver || '-'}</td>
+                            <td class="py-4 px-6 font-mono text-xs font-bold text-navy-900">#${order.id}<br><span class="text-slate-400 font-normal">${order.time}</span></td>
+                            <td class="py-4 px-6 text-xs"><strong class="text-navy-900">${order.service}</strong><br><span class="text-slate-500">${order.detail}</span></td>
+                            <td class="py-4 px-6 text-xs text-slate-600">${order.origin} → <strong>${order.destination}</strong></td>
+                            <td class="py-4 px-6 text-xs"><strong>${order.clientName}</strong><br><span class="text-slate-500">${order.clientPhone}</span></td>
+                            <td class="py-4 px-6 text-xs font-bold text-navy-900">${order.driver || '—'}</td>
                             <td class="py-4 px-6 text-center">
-                                ${order.status === 'validated'
-                                    ? '<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700">Validée</span>'
-                                    : '<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-blue-100 text-blue-700">Acceptée / En cours</span>'}
+                                <span class="px-2.5 py-1 rounded-full text-xs font-bold ${order.status === 'validated' ? 'bg-emerald-100 text-emerald-700' : 'bg-blue-100 text-blue-700'}">
+                                    ${order.status === 'validated' ? 'Validée' : 'En cours'}
+                                </span>
                             </td>
                             <td class="py-4 px-6 text-right font-display font-extrabold text-navy-900">${order.amount.toLocaleString('fr-FR')} FCFA</td>
                         </tr>
