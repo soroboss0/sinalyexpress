@@ -7,7 +7,13 @@
     <meta name="description" content="Commandez vos repas et expédiez vos colis rapidement dans la ville de Man avec SINALY EXPRESS. Estimation immédiate, suivi GPS en direct et paiement Mobile Money.">
     <meta name="keywords" content="SINALY EXPRESS, livraison Man, livraison colis Man, livraison repas Man, coursier Man Côte d'Ivoire, restaurant Man">
     <meta name="robots" content="index, follow">
+    <meta name="theme-color" content="#0A192F">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="SINALY EXPRESS">
     <link rel="canonical" href="https://soroboss0.github.io/DigiBoss/">
+    <link id="pwa-manifest-link" rel="manifest" href="">
+    <link id="pwa-apple-icon" rel="apple-touch-icon" href="">
     
     <!-- Polices Google Fonts : Inter & Plus Jakarta Sans -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -120,6 +126,10 @@
 
                 <!-- Bouton CTA & Menu Mobile -->
                 <div class="flex items-center gap-3">
+                    <button id="nav-install-pwa-btn" onclick="triggerPwaInstall()" class="hidden sm:inline-flex items-center gap-2 bg-navy-800 hover:bg-navy-700 border border-brand-orange/40 text-brand-orange font-semibold text-sm px-4 py-3 rounded-xl transition-all">
+                        <i class="fa-solid fa-download"></i>
+                        <span>Installer l'app</span>
+                    </button>
                     <a href="#simulateur" class="hidden sm:inline-flex items-center gap-2 bg-brand-orange hover:bg-brand-hover text-white font-semibold text-sm px-5 py-3 rounded-xl shadow-lg shadow-brand-orange/25 transition-all hover:-translate-y-0.5">
                         <i class="fa-solid fa-paper-plane"></i>
                         <span>Commander maintenant</span>
@@ -138,7 +148,11 @@
             <a href="#espace-live" class="mobile-link block px-4 py-3 rounded-xl text-slate-200 hover:bg-navy-800 hover:text-brand-orange font-medium">Espace Livreurs & Gestion</a>
             <a href="#partenaires" class="mobile-link block px-4 py-3 rounded-xl text-slate-200 hover:bg-navy-800 hover:text-brand-orange font-medium">Devenir Partenaire</a>
             <a href="#telecharger" class="mobile-link block px-4 py-3 rounded-xl text-slate-200 hover:bg-navy-800 hover:text-brand-orange font-medium">Télécharger l'app</a>
-            <div class="pt-2">
+            <div class="pt-2 space-y-2">
+                <button type="button" onclick="triggerPwaInstall()" class="mobile-link w-full flex items-center justify-center gap-2 bg-navy-800 border border-brand-orange/40 text-brand-orange font-semibold py-3 rounded-xl">
+                    <i class="fa-solid fa-download"></i>
+                    <span>Installer l'application sur mon téléphone</span>
+                </button>
                 <a href="#simulateur" class="mobile-link w-full flex items-center justify-center gap-2 bg-brand-orange text-white font-semibold py-3.5 rounded-xl">
                     <i class="fa-solid fa-paper-plane"></i>
                     <span>Commander maintenant</span>
@@ -177,26 +191,26 @@
                             <i class="fa-solid fa-route"></i>
                             <span>Simuler une course</span>
                         </a>
-                        <a href="#telecharger" class="w-full sm:w-auto inline-flex items-center justify-center gap-3 bg-navy-800 hover:bg-navy-700 text-white border border-white/15 font-semibold px-7 py-4 rounded-2xl transition-all text-base">
+                        <button type="button" onclick="triggerPwaInstall()" class="w-full sm:w-auto inline-flex items-center justify-center gap-3 bg-navy-800 hover:bg-navy-700 text-white border border-white/15 font-semibold px-7 py-4 rounded-2xl transition-all text-base">
                             <i class="fa-solid fa-mobile-screen-button text-brand-orange"></i>
-                            <span>Télécharger l'application</span>
-                        </a>
+                            <span>Installer l'app maintenant</span>
+                        </button>
                     </div>
 
-                    <!-- Badges Stores -->
+                    <!-- Badges Stores & Installation Directe -->
                     <div class="pt-4 flex flex-wrap items-center justify-center lg:justify-start gap-4">
-                        <button onclick="openDownloadAlertModal('Android / Google Play')" class="flex items-center gap-3 bg-navy-950/80 hover:bg-navy-800 border border-white/15 px-4 py-2.5 rounded-xl transition-all group">
-                            <i class="fa-brands fa-google-play text-2xl text-brand-orange group-hover:scale-110 transition-transform"></i>
+                        <button onclick="triggerPwaInstall()" class="flex items-center gap-3 bg-navy-950/80 hover:bg-navy-800 border border-brand-orange/40 px-4 py-2.5 rounded-xl transition-all group">
+                            <i class="fa-brands fa-android text-2xl text-emerald-400 group-hover:scale-110 transition-transform"></i>
                             <div class="text-left">
-                                <div class="text-[10px] uppercase tracking-wider text-slate-400">Bientôt sur</div>
-                                <div class="text-sm font-bold text-white leading-tight">Google Play</div>
+                                <div class="text-[10px] uppercase tracking-wider text-emerald-400 font-semibold">Installation directe</div>
+                                <div class="text-sm font-bold text-white leading-tight">App Android / PWA</div>
                             </div>
                         </button>
                         <button onclick="openDownloadAlertModal('iOS / Apple App Store')" class="flex items-center gap-3 bg-navy-950/80 hover:bg-navy-800 border border-white/15 px-4 py-2.5 rounded-xl transition-all group">
                             <i class="fa-brands fa-apple text-2xl text-white group-hover:scale-110 transition-transform"></i>
                             <div class="text-left">
-                                <div class="text-[10px] uppercase tracking-wider text-slate-400">Bientôt dans</div>
-                                <div class="text-sm font-bold text-white leading-tight">l'App Store</div>
+                                <div class="text-[10px] uppercase tracking-wider text-slate-400">Sur iPhone / iPad</div>
+                                <div class="text-sm font-bold text-white leading-tight">App Store & iOS</div>
                             </div>
                         </button>
                     </div>
@@ -1317,14 +1331,26 @@
                     <div class="lg:col-span-7 space-y-5 text-center lg:text-left">
                         <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-brand-orange text-white font-bold text-xs uppercase tracking-wider">
                             <span class="w-2 h-2 rounded-full bg-white animate-ping"></span>
-                            <span>Lancement officiel à Man • Android & iOS</span>
+                            <span>Disponible immédiatement sur votre téléphone à Man</span>
                         </span>
                         <h2 class="font-display font-extrabold text-3xl sm:text-4xl lg:text-5xl leading-tight">
-                            Soyez parmi les premiers à télécharger SINALY EXPRESS !
+                            Installez SINALY EXPRESS sur votre écran d'accueil en 1 clic !
                         </h2>
                         <p class="text-slate-300 text-base sm:text-lg max-w-2xl mx-auto lg:mx-0">
-                            L'application mobile est en cours de finalisation pour la ville de Man. Laissez votre numéro WhatsApp pour recevoir le lien de téléchargement direct (Google Play & App Store) dès l'ouverture.
+                            Pas besoin d'attendre : installez dès maintenant l'application sur votre téléphone Android ou iPhone, ou laissez votre numéro WhatsApp pour recevoir le fichier APK et le lien officiel des stores.
                         </p>
+
+                        <!-- Boutons d'installation directe PWA + APK -->
+                        <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 pt-1">
+                            <button type="button" onclick="triggerPwaInstall()" class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm px-6 py-4 rounded-2xl shadow-lg shadow-emerald-600/30 transition-all">
+                                <i class="fa-solid fa-download text-base"></i>
+                                <span>Installer sur mon téléphone (PWA)</span>
+                            </button>
+                            <button type="button" onclick="handleApkDownloadClick()" class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 bg-navy-950/90 hover:bg-navy-900 border border-white/20 text-white font-bold text-sm px-6 py-4 rounded-2xl transition-all">
+                                <i class="fa-brands fa-android text-emerald-400 text-lg"></i>
+                                <span>Télécharger le fichier Android (.APK)</span>
+                            </button>
+                        </div>
                         
                         <!-- Formulaire d'alerte WhatsApp pour le téléchargement -->
                         <form onsubmit="handleEarlyAccessSubmit(event)" class="bg-navy-950/80 backdrop-blur-md border border-white/15 p-3 sm:p-4 rounded-2xl max-w-xl mx-auto lg:mx-0">
@@ -1485,6 +1511,62 @@
                             <i class="fa-brands fa-whatsapp text-emerald-400 text-base"></i>
                             <span>Support Client 7j/7</span>
                         </li>
+                        <li class="flex items-center gap-3">
+                            <i class="fa-solid fa-envelope text-brand-orange"></i>
+                            <span>contact@sinalyexpress.ci</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+                <p>© 2026 SINALY EXPRESS — Ville de Man, Côte d'Ivoire. Tous droits réservés.</p>
+                <p>Colis Express • Repas & Resto • Suivi GPS en temps réel</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==================== MODALE MENTIONS LÉGALES ==================== -->
+    <div id="legal-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-navy-950/80 backdrop-blur-sm p-4">
+        <div class="bg-white text-slate-800 rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl relative">
+            <button onclick="closeLegalModal()" aria-label="Fermer" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <h3 id="legal-modal-title" class="font-display font-extrabold text-xl text-navy-900 mb-4">Informations</h3>
+            <div id="legal-modal-body" class="space-y-3 text-sm text-slate-600 leading-relaxed"></div>
+            <button onclick="closeLegalModal()" class="mt-6 w-full py-3 rounded-xl bg-navy-900 text-white font-bold text-sm hover:bg-navy-800 transition-colors">
+                Fermer
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== MODALE INSTALLATION / TÉLÉCHARGEMENT MOBILE ==================== -->
+    <div id="download-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-navy-950/80 backdrop-blur-sm p-4">
+        <div class="bg-navy-900 border border-white/15 text-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl relative">
+            <button onclick="closeDownloadAlertModal()" aria-label="Fermer" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-navy-800 hover:bg-navy-700 text-slate-300 flex items-center justify-center">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <div class="w-12 h-12 rounded-2xl bg-brand-orange/20 text-brand-orange flex items-center justify-center text-xl mb-4">
+                <i class="fa-solid fa-mobile-screen-button"></i>
+            </div>
+            <h3 class="font-display font-extrabold text-xl text-white mb-2">
+                Installer SINALY EXPRESS (<span id="download-platform-name">Mobile</span>)
+            </h3>
+            <div class="bg-navy-950 border border-white/10 rounded-2xl p-4 text-xs text-slate-300 space-y-2 mb-5">
+                <div class="font-bold text-brand-orange"><i class="fa-solid fa-bolt mr-1"></i>Installation immédiate sans attendre les stores :</div>
+                <div>• <strong>Sur Android (Chrome) :</strong> Appuyez sur les 3 points <span class="text-white font-bold">⋮</span> en haut à droite puis sur <span class="text-emerald-400 font-bold">« Installer l'application »</span>.</div>
+                <div>• <strong>Sur iPhone (Safari) :</strong> Appuyez sur le bouton <span class="text-white font-bold">Partager</span> en bas puis sur <span class="text-emerald-400 font-bold">« Sur l'écran d'accueil »</span>.</div>
+            </div>
+            <form onsubmit="handleModalDownloadSubmit(event)" class="space-y-3">
+                <label class="block text-xs font-semibold text-slate-400">Recevoir aussi le lien direct APK & Stores sur WhatsApp :</label>
+                <input type="tel" required placeholder="Votre numéro WhatsApp à Man (ex: 07 00 00 00 00)" class="w-full bg-navy-950 border border-white/15 rounded-xl py-3 px-4 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-brand-orange">
+                <button type="submit" class="w-full py-3.5 rounded-xl bg-brand-orange hover:bg-brand-hover text-white font-bold text-sm transition-colors">
+                    Recevoir le lien sur WhatsApp
+                </button>
+            </form>
+        </div>
+    </div>
+
     <!-- ==================== MODALE DE MODIFICATION DU CODE DE CONNEXION ==================== -->
     <div id="change-code-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-navy-950/80 backdrop-blur-sm p-4">
         <div class="bg-navy-900 border border-white/15 text-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl relative">
@@ -2712,7 +2794,87 @@
             setSimulatorMode('colis');
             updateOpsAccessVisibility();
             renderAllDeliverySpaces();
+            setupProgressiveWebApp();
         });
+
+        // --- 10. APPLICATION INSTALLABLE (PWA) & GESTION APK ---
+        let deferredInstallPrompt = null;
+        // Remplacez cette variable par l'URL directe de votre futur fichier .apk (ex: "https://soroboss0.github.io/DigiBoss/sinaly-express.apk")
+        const DIRECT_APK_DOWNLOAD_URL = "";
+
+        function setupProgressiveWebApp() {
+            // Génération dynamique de l'icône SVG SINALY EXPRESS pour le manifeste PWA et iOS
+            const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#0A192F"/><circle cx="256" cy="256" r="185" fill="#FF6B00"/><path d="M282 110L155 280h95l-24 122 131-170h-95l20-122z" fill="#FFFFFF"/></svg>`;
+            const iconDataUrl = 'data:image/svg+xml;base64,' + btoa(svgIcon);
+
+            const appleIconLink = document.getElementById('pwa-apple-icon');
+            if (appleIconLink) appleIconLink.href = iconDataUrl;
+
+            const manifestObj = {
+                name: "SINALY EXPRESS — Livraison Colis & Repas à Man",
+                short_name: "SINALY EXPRESS",
+                description: "Livraison de colis express et repas à domicile dans toute la ville de Man.",
+                start_url: window.location.href,
+                display: "standalone",
+                background_color: "#0A192F",
+                theme_color: "#FF6B00",
+                orientation: "portrait",
+                icons: [
+                    {
+                        src: iconDataUrl,
+                        sizes: "512x512",
+                        type: "image/svg+xml",
+                        purpose: "any maskable"
+                    }
+                ]
+            };
+
+            try {
+                const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+                const manifestUrl = URL.createObjectURL(manifestBlob);
+                const manifestLink = document.getElementById('pwa-manifest-link');
+                if (manifestLink) manifestLink.href = manifestUrl;
+            } catch (e) {
+                // Ignorer si Blob URL non supporté
+            }
+
+            // Écoute de l'événement natif d'installation sur Android / Chrome / Edge
+            window.addEventListener('beforeinstallprompt', (e) => {
+                e.preventDefault();
+                deferredInstallPrompt = e;
+                const navInstallBtn = document.getElementById('nav-install-pwa-btn');
+                if (navInstallBtn) navInstallBtn.classList.remove('hidden');
+            });
+
+            window.addEventListener('appinstalled', () => {
+                deferredInstallPrompt = null;
+                showToast("SINALY EXPRESS a été installée sur votre écran d'accueil !", "success");
+            });
+        }
+
+        async function triggerPwaInstall() {
+            if (deferredInstallPrompt) {
+                deferredInstallPrompt.prompt();
+                const { outcome } = await deferredInstallPrompt.userChoice;
+                if (outcome === 'accepted') {
+                    showToast("Installation de SINALY EXPRESS en cours...", "success");
+                }
+                deferredInstallPrompt = null;
+            } else {
+                // Afficher le guide d'installation directe (Android Chrome / iPhone Safari)
+                openDownloadAlertModal('Android & iPhone (Écran d\'accueil)');
+            }
+        }
+
+        function handleApkDownloadClick() {
+            if (DIRECT_APK_DOWNLOAD_URL) {
+                window.location.href = DIRECT_APK_DOWNLOAD_URL;
+                showToast("Téléchargement du fichier sinaly-express.apk démarré...", "success");
+            } else {
+                openDownloadAlertModal('Fichier Android .APK');
+                showToast("Le fichier .APK est en cours de compilation. Inscrivez votre numéro WhatsApp pour le recevoir dès sa génération !", "info");
+            }
+        }
     </script>
 </body>
 </html>
