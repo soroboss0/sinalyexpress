@@ -2014,12 +2014,21 @@
         function loadOpsProfiles() {
             try {
                 // Nettoyer d'éventuelles anciennes versions contenant des profils livreurs enregistrés
-                localStorage.removeItem('sinaly_express_ops_profiles_v1');
-                localStorage.removeItem('sinaly_express_ops_profiles_v2');
+                localStorage.removeItem('sinaly_chap-chap_ops_profiles_v1');
+                localStorage.removeItem('sinaly_chap-chap_ops_profiles_v2');
 
                 const saved = localStorage.getItem(STORAGE_KEY_ACCOUNTS);
                 if (saved) {
-                    const parsed = JSON.parse(saved);
+                    const parsed = JSON.parse(saved); 
+                    function getPendingCourierApplications() {
+  try {
+    const raw = localStorage.getItem('sinaly_chap_chap_candidatures_coursiers') || '[]';
+    const list = JSON.parse(raw);
+    return Array.isArray(list) ? list.filter(item => item && item.statut === 'En attente') : [];
+  } catch (e) {
+    return [];
+  }
+}
                     if (Array.isArray(parsed) && parsed.length > 0) return parsed;
                 }
             } catch (e) {
