@@ -3048,5 +3048,57 @@
             showToast('Lien copié ! Vous pouvez le coller sur WhatsApp ou Facebook.', 'success');
         }
     </script>
+    <script>
+(function () {
+  const form = document.querySelector('#courier-pre-registration-form') || document.querySelector('form');
+  if (!form) return;
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+
+    const nom = (form.querySelector('[name="nom"], #courierName, input[placeholder*="Koné"]')?.value || '').trim();
+    const telephone = (form.querySelector('[name="telephone"], #courierPhone, input[placeholder*="07"]')?.value || '').trim();
+    const zone = (form.querySelector('select')?.value || '').trim();
+    const vehicule = (form.querySelector('[data-vehicle].active, .vehicle-btn.active, input[name="vehicle"]:checked')?.dataset?.vehicle
+      || form.querySelector('[data-vehicle].active, .vehicle-btn.active')?.textContent
+      || 'Moto').trim();
+
+    if (!nom || !telephone) return;
+
+    const candidature = {
+      id: 'COUR-' + Date.now(),
+      nom,
+      telephone,
+      zone,
+      vehicule,
+      statut: 'En attente',
+      date: new Date().toISOString()
+    };
+
+    // 1) Boîte Gestionnaire locale (visible dans l'Espace Gestionnaire sur ce navigateur)
+    const cleGestionnaire = 'sinaly_chap_chap_candidatures_coursiers';
+    const liste = JSON.parse(localStorage.getItem(cleGestionnaire) || '[]');
+    liste.unshift(candidature);
+    localStorage.setItem(cleGestionnaire, JSON.stringify(liste));
+
+    // 2) Optionnel : transmission distante vers votre serveur / webhook / Formspree (remplacer l'URL)
+    const endpointGestionnaire = ''; // ex. 'https://votre-endpoint.example/coursiers'
+    if (endpointGestionnaire) {
+      fetch(endpointGestionnaire, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(candidature)
+      }).catch(() => {});
+    }
+
+    // 3) Copie e-mail de secours vers la boîte gestionnaire (sans numéro en clair dans le HTML)
+    const sujet = encodeURIComponent('Pré-inscription Coursier SINALY CHAP-CHAP - ' + nom);
+    const corps = encodeURIComponent(
+      `Nom: ${nom}\nTéléphone: ${telephone}\nZone (Man): ${zone}\nVéhicule: ${vehicule}\nRéf: ${candidature.id}`
+    );
+    window.location.href = `mailto:leroimohammed7@gmail.com?subject=${sujet}&body=${corps}`;
+  });
+})();
+</script>
 </body>
 </html>
