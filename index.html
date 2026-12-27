@@ -2028,7 +2028,7 @@
             }
             return JSON.parse(JSON.stringify(defaultOpsProfiles));
         
-                    function getPendingCourierApplications() {
+function getPendingCourierApplications() {
   try {
     const raw = localStorage.getItem('sinaly_chap_chap_candidatures_coursiers') || '[]';
     const list = JSON.parse(raw);
@@ -2036,7 +2036,7 @@
   } catch (e) {
     return [];
   }
-        
+}
         function saveOpsProfiles() {
             try {
                 localStorage.setItem(STORAGE_KEY_ACCOUNTS, JSON.stringify(opsProfiles));
