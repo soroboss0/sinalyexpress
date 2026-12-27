@@ -346,12 +346,12 @@
             </div>
 
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-10">
-                <!-- Carte Service 1 : Colis Express -->
+                <!-- Carte Service 1 : Colis Chap-Chap -->
                 <div class="group rounded-3xl bg-slate-50 border border-slate-200/80 overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col">
                     <div class="relative h-60 overflow-hidden bg-navy-900">
                         <img src="https://images.unsplash.com/photo-1616401784845-180882ba9ba8?auto=format&fit=crop&w=900&q=80" 
                              onerror="this.src='https://placehold.co/900x500/0A192F/FF6B00?text=SINALY+COLIS+EXPRESS'"
-                             alt="Livraison de colis express SINALY CHAP-CHAP" 
+                             alt="Livraison de colis SINALY CHAP-CHAP" 
                              class="w-full h-full object-cover opacity-80 group-hover:scale-105 transition-transform duration-500">
                         <div class="absolute inset-0 bg-gradient-to-t from-navy-950 via-navy-900/40 to-transparent"></div>
                         <div class="absolute bottom-5 left-6 right-6 flex items-end justify-between">
@@ -359,7 +359,7 @@
                                 <span class="inline-flex items-center gap-1.5 bg-brand-orange text-white text-xs font-bold px-3 py-1 rounded-lg mb-2">
                                     <i class="fa-solid fa-box-open"></i> Service 01
                                 </span>
-                                <h3 class="font-display font-extrabold text-2xl text-white">Colis Express</h3>
+                                <h3 class="font-display font-extrabold text-2xl text-white">Colis Chap-Chap</h3>
                             </div>
                             <div class="w-12 h-12 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center text-white text-xl">
                                 <i class="fa-solid fa-truck-fast"></i>
@@ -1541,7 +1541,7 @@
                         </span>
                     </div>
                     <p class="text-sm text-slate-400 leading-relaxed">
-                        La plateforme de livraison à la demande dédiée à la ville de Man. Expédition de colis express et livraison de repas avec suivi GPS en temps réel.
+                        La plateforme de livraison à la demande dédiée à la ville de Man. Expédition de colis et livraison de repas avec suivi GPS en temps réel.
                     </p>
                     <div class="flex items-center gap-3 pt-2">
                         <a href="#telecharger" aria-label="Facebook" class="w-10 h-10 rounded-xl bg-navy-900 hover:bg-brand-orange text-white flex items-center justify-center transition-colors"><i class="fa-brands fa-facebook-f"></i></a>
@@ -1555,7 +1555,7 @@
                 <div>
                     <h4 class="font-display font-bold text-white text-base mb-4">Services & Applications</h4>
                     <ul class="space-y-2.5 text-sm text-slate-400">
-                        <li><a href="#services" class="hover:text-brand-orange transition-colors">Livraison Colis Express</a></li>
+                        <li><a href="#services" class="hover:text-brand-orange transition-colors">Livraison Colis</a></li>
                         <li><a href="#services" class="hover:text-brand-orange transition-colors">Livraison Repas & Resto</a></li>
                         <li><a href="#simulateur" class="hover:text-brand-orange transition-colors">Simulateur de tarifs FCFA</a></li>
                         <li><a href="#partenaires" class="hover:text-brand-orange transition-colors">Espace Livreur Partenaire</a></li>
@@ -1596,7 +1596,7 @@
 
             <div class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
                 <p>© 2026 SINALY CHAP-CHAP — Ville de Man, Côte d'Ivoire. Tous droits réservés.</p>
-                <p>Colis Express • Repas & Resto • Suivi GPS en temps réel</p>
+                <p>Colis • Repas & Resto • Suivi GPS en temps réel</p>
             </div>
         </div>
     </footer>
@@ -2083,7 +2083,7 @@
             const deliveryFee = getDeliveryFee();
             const totalAmount = getComputedDeliveryPrice();
 
-            let serviceLabel = 'Colis Express';
+            let serviceLabel = 'Colis';
             let detailLabel = '';
 
             if (currentSimMode === 'colis') {
@@ -2920,7 +2920,7 @@
             const manifestObj = {
                 name: "SINALY CHAP-CHAP — Livraison Colis & Repas à Man",
                 short_name: "SINALY CHAP-CHAP",
-                description: "Livraison de colis express et repas à domicile dans toute la ville de Man.",
+                description: "Livraison de colis et repas à domicile dans toute la ville de Man.",
                 start_url: window.location.href,
                 display: "standalone",
                 background_color: "#0A192F",
