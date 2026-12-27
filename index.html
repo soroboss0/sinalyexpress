@@ -3103,5 +3103,14 @@
   });
 })();
 </script>
+    <script>
+document.addEventListener('click', function (e) {
+  const btn = e.target.closest('#ops-tab-manager, #ops-tab-drivers, [data-ops-tab]');
+  if (!btn || typeof switchOpsTab !== 'function') return;
+  const targetTab = btn.dataset.opsTab
+    || (btn.id === 'ops-tab-manager' ? 'manager' : 'drivers');
+  switchOpsTab(targetTab);
+});
+</script>
 </body>
 </html>
