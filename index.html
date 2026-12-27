@@ -2020,6 +2020,14 @@
                 const saved = localStorage.getItem(STORAGE_KEY_ACCOUNTS);
                 if (saved) {
                     const parsed = JSON.parse(saved); 
+        }
+                    if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+                }
+            } catch (e) {
+                // Fallback sur le profil gestionnaire par défaut
+            }
+            return JSON.parse(JSON.stringify(defaultOpsProfiles));
+        
                     function getPendingCourierApplications() {
   try {
     const raw = localStorage.getItem('sinaly_chap_chap_candidatures_coursiers') || '[]';
@@ -2028,15 +2036,7 @@
   } catch (e) {
     return [];
   }
-}
-                    if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-                }
-            } catch (e) {
-                // Fallback sur le profil gestionnaire par défaut
-            }
-            return JSON.parse(JSON.stringify(defaultOpsProfiles));
-        }
-
+        
         function saveOpsProfiles() {
             try {
                 localStorage.setItem(STORAGE_KEY_ACCOUNTS, JSON.stringify(opsProfiles));
