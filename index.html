@@ -2027,16 +2027,6 @@
                 // Fallback sur le profil gestionnaire par défaut
             }
             return JSON.parse(JSON.stringify(defaultOpsProfiles));
-        
-function getPendingCourierApplications() {
-  try {
-    const raw = localStorage.getItem('sinaly_chap_chap_candidatures_coursiers') || '[]';
-    const list = JSON.parse(raw);
-    return Array.isArray(list) ? list.filter(item => item && item.statut === 'En attente') : [];
-  } catch (e) {
-    return [];
-  }
-}
         function saveOpsProfiles() {
             try {
                 localStorage.setItem(STORAGE_KEY_ACCOUNTS, JSON.stringify(opsProfiles));
