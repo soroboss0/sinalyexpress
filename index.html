@@ -2017,16 +2017,28 @@
                 localStorage.removeItem('sinaly_chap-chap_ops_profiles_v1');
                 localStorage.removeItem('sinaly_chap-chap_ops_profiles_v2');
 
-                const saved = localStorage.getItem(STORAGE_KEY_ACCOUNTS);
-                if (saved) {
-                    const parsed = JSON.parse(saved); 
+                    const saved = localStorage.getItem(STORAGE_KEY_ACCOUNTS);
+    if (saved) {
+        try {
+            const parsed = JSON.parse(saved);
+            if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        } catch (e) {
+            // Fallback sur le profil gestionnaire par défaut
         }
-                    if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-                }
-            } catch (e) {
-                // Fallback sur le profil gestionnaire par défaut
-            }
-            return JSON.parse(JSON.stringify(defaultOpsProfiles));
+    }
+    return JSON.parse(JSON.stringify(defaultOpsProfiles));
+}
+
+function getPendingCourierApplications() {
+    try {
+        const raw = localStorage.getItem('sinaly_chap_chap_candidatures_coursiers') || '[]';
+        const list = JSON.parse(raw);
+        return Array.isArray(list) ? list.filter(item => item && item.statut === 'En attente') : [];
+    } catch (e) {
+        return [];
+    }
+}
+
         function saveOpsProfiles() {
             try {
                 localStorage.setItem(STORAGE_KEY_ACCOUNTS, JSON.stringify(opsProfiles));
