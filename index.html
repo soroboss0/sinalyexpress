@@ -2190,6 +2190,10 @@
         // Basculer entre l'espace Livreurs et l'espace Gestionnaire avec contrôle d'accès strict
         function switchOpsTab(tab) {
             currentOpsTab = tab;
+  const pendingCouriers = typeof getPendingCourierApplications === 'function'
+    ? getPendingCourierApplications()
+    : [];
+            
             const tabDrivers = document.getElementById('ops-tab-drivers');
             const tabManager = document.getElementById('ops-tab-manager');
 
