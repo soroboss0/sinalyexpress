@@ -3187,22 +3187,323 @@ document.addEventListener('click', function (e) {
   document.addEventListener('DOMContentLoaded', afficherBoiteGestionnaire);
 })();
 </script>
-    <!-- Conteneur : Espace Candidat Livreur -->
+  <!-- Espace Candidat Livreur -->
 <section id="espace-candidat-livreur" class="hidden max-w-5xl mx-auto my-8 px-4">
-  <div class="rounded-2xl p-6 border-2 border-yellow-400 bg-slate-900 text-white">
-    <h2 class="text-xl font-bold text-yellow-400 mb-2">Espace Candidat Livreur</h2>
-    <p class="text-sm text-slate-300">Contenu en cours d'ajout (étape suivante).</p>
+  <div class="rounded-2xl p-6 border-2 border-[#f7c600] bg-[#0b1b3a] text-white space-y-6">
+    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700 pb-3">
+      <div>
+        <h2 class="text-xl font-bold text-[#f7c600]">Espace Candidat Livreur</h2>
+        <p class="text-sm text-slate-300">Création du dossier de conduite et transmission des pièces au suivi RH.</p>
+      </div>
+      <span id="cand-status-badge" class="text-xs px-3 py-1 rounded-full bg-[#ff6a00]/20 text-[#ff6a00] font-semibold">
+        Étape : Dossier &amp; Permis
+      </span>
+    </div>
+
+    <form id="form-creer-candidat" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <input name="nom" type="text" required placeholder="Nom" class="rounded-lg px-3 py-2 text-slate-900 bg-white">
+      <input name="prenom" type="text" required placeholder="Prénom" class="rounded-lg px-3 py-2 text-slate-900 bg-white">
+      <input name="telephone" type="tel" required placeholder="Téléphone (ex. 07 87 87 80 80)" class="rounded-lg px-3 py-2 text-slate-900 bg-white">
+      <input name="codeAcces" type="password" required minlength="4" placeholder="Code d'accès espace candidat" class="rounded-lg px-3 py-2 text-slate-900 bg-white">
+      <label class="text-xs text-slate-200 flex flex-col gap-1">
+        Permis de conduire (Recto)
+        <input name="permisRecto" type="file" accept="image/*,.pdf" required class="text-xs file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-[#f7c600] file:text-[#0b1b3a] file:font-semibold">
+      </label>
+      <label class="text-xs text-slate-200 flex flex-col gap-1">
+        Permis de conduire (Verso)
+        <input name="permisVerso" type="file" accept="image/*,.pdf" required class="text-xs file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-[#f7c600] file:text-[#0b1b3a] file:font-semibold">
+      </label>
+      <div class="md:col-span-3 flex justify-end">
+        <button type="submit" class="px-5 py-2.5 rounded-lg bg-[#ff6a00] hover:bg-orange-500 text-white font-semibold">
+          Créer mon Espace Candidat
+        </button>
+      </div>
+    </form>
+
+    <div class="border-t border-slate-700 pt-5">
+      <h3 class="text-base font-bold text-[#f7c600] mb-3">Finaliser mon inscription (pièces complètes)</h3>
+      <form id="form-finaliser-profil" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <select name="candidatId" id="select-candidat-dossier" required class="rounded-lg px-3 py-2 text-slate-900 bg-white">
+          <option value="">Sélectionner un dossier candidat...</option>
+        </select>
+        <input name="residence" type="text" required placeholder="Informations de résidence (ex. Grand Gbapleu, Man)" class="rounded-lg px-3 py-2 text-slate-900 bg-white md:col-span-2">
+        <label class="text-xs text-slate-200 flex flex-col gap-1">
+          Extrait de naissance
+          <input name="extraitNaissance" type="file" accept="image/*,.pdf" required class="text-xs file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-slate-700 file:text-white">
+        </label>
+        <label class="text-xs text-slate-200 flex flex-col gap-1">
+          Pièce d'identité (CNI / Passeport)
+          <input name="pieceIdentite" type="file" accept="image/*,.pdf" required class="text-xs file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-slate-700 file:text-white">
+        </label>
+        <label class="text-xs text-slate-200 flex flex-col gap-1">
+          Photo de profil livreur
+          <input name="photoProfil" type="file" accept="image/*" required class="text-xs file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-slate-700 file:text-white">
+        </label>
+        <div class="md:col-span-3 flex justify-end">
+          <button type="submit" class="px-5 py-2.5 rounded-lg bg-[#f7c600] hover:bg-yellow-300 text-[#0b1b3a] font-bold">
+            Activer mon Profil Livreur
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <p id="cand-feedback" class="text-sm text-emerald-300"></p>
   </div>
 </section>
 
-<!-- Conteneur : Profil Livreur (privé) -->
+<!-- Profil Livreur (privé & isolé) -->
 <section id="profil-livreur" class="hidden max-w-5xl mx-auto my-8 px-4">
-  <div class="rounded-2xl p-6 border-2 border-orange-500 bg-slate-900 text-white">
-    <h2 class="text-xl font-bold text-orange-400 mb-2">Profil Livreur</h2>
-    <p class="text-sm text-slate-300">Contenu en cours d'ajout (étape suivante).</p>
+  <div class="rounded-2xl p-6 border-2 border-[#ff6a00] bg-[#0b1b3a] text-white space-y-6">
+    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700 pb-3">
+      <div>
+        <h2 class="text-xl font-bold text-[#ff6a00]">Profil Livreur (Accès privé)</h2>
+        <p class="text-sm text-slate-300">Visible uniquement par le livreur connecté après vérification de ses identifiants.</p>
+      </div>
+      <button id="btn-logout-livreur" type="button" class="hidden px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-semibold">
+        Déconnexion
+      </button>
+    </div>
+
+    <form id="form-login-livreur" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <input name="telephone" type="tel" required placeholder="Numéro de téléphone" class="rounded-lg px-3 py-2 text-slate-900 bg-white">
+      <input name="codeAcces" type="password" required placeholder="Code d'accès" class="rounded-lg px-3 py-2 text-slate-900 bg-white">
+      <button type="submit" class="rounded-lg bg-[#f7c600] hover:bg-yellow-300 text-[#0b1b3a] font-bold px-4 py-2">
+        Se connecter à mon profil
+      </button>
+    </form>
+
+    <div id="profil-livreur-contenu" class="hidden space-y-5">
+      <div id="notif-licenciement-bloc" class="hidden rounded-xl p-4 bg-red-950 border border-red-500 space-y-2">
+        <p class="font-bold text-red-200">Notification de licenciement obligatoire</p>
+        <p id="notif-licenciement-motif" class="text-sm text-red-100"></p>
+        <button id="btn-accepter-licenciement" type="button" class="px-4 py-2 rounded-lg bg-white text-red-900 font-bold text-sm">
+          Accepter la notification de licenciement
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-4 bg-slate-900/80 p-4 rounded-xl border border-slate-700">
+        <img id="profil-photo" alt="Photo de profil" class="w-24 h-24 rounded-xl object-cover bg-slate-800 border border-[#f7c600]">
+        <div class="md:col-span-3 space-y-1 text-sm">
+          <p><span class="text-slate-400">Nom complet :</span> <strong id="profil-nom"></strong></p>
+          <p><span class="text-slate-400">Téléphone :</span> <span id="profil-tel"></span></p>
+          <p><span class="text-slate-400">Résidence :</span> <span id="profil-residence"></span></p>
+          <p><span class="text-slate-400">Statut RH :</span> <span id="profil-statut" class="font-semibold text-[#f7c600]"></span></p>
+          <p id="profil-docs-etat" class="text-xs text-slate-300 pt-1"></p>
+        </div>
+      </div>
+
+      <form id="form-demission-livreur" class="rounded-xl p-4 bg-slate-900/60 border border-slate-700 grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div class="md:col-span-3 text-sm font-semibold text-[#f7c600]">Demande de démission (préavis minimum : 1 mois / 30 jours)</div>
+        <input name="motif" type="text" required placeholder="Motif de démission" class="rounded-lg px-3 py-2 text-slate-900 bg-white md:col-span-2">
+        <input name="dateEffet" type="date" required class="rounded-lg px-3 py-2 text-slate-900 bg-white">
+        <div class="md:col-span-3 flex justify-end">
+          <button type="submit" class="px-4 py-2 rounded-lg bg-[#ff6a00] hover:bg-orange-500 text-white text-sm font-semibold">
+            Soumettre la demande au gestionnaire
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <p id="profil-feedback" class="text-sm text-amber-300"></p>
   </div>
 </section>
 
+<script>
+(() => {
+  const CLES = {
+    CANDS: 'sinaly_chap_chap_espaces_candidats',
+    DRIVERS: 'sinaly_chap_chap_profils_livreurs',
+    NOTIFS: 'sinaly_chap_chap_notifications_rh',
+    SESSION: 'sinaly_chap_chap_session_livreur_prive'
+  };
+
+  const lire = (k) => { try { return JSON.parse(localStorage.getItem(k) || '[]'); } catch { return []; } };
+  const ecrire = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+
+  async function hashCode(val) {
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(val)));
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  function lireFichier(input) {
+    return new Promise((resolve) => {
+      const f = input?.files?.[0];
+      if (!f) return resolve('');
+      if (f.size > 900 * 1024) return resolve('FICHIER_TROP_LOURD_LOCAL');
+      const r = new FileReader();
+      r.onload = () => resolve(String(r.result || ''));
+      r.onerror = () => resolve('');
+      r.readAsDataURL(f);
+    });
+  }
+
+  function rafraichirSelectCandidats() {
+    const sel = document.getElementById('select-candidat-dossier');
+    if (!sel) return;
+    const cands = lire(CLES.CANDS);
+    sel.innerHTML = '<option value="">Sélectionner un dossier candidat...</option>' +
+      cands.map(c => `<option value="${c.id}">${c.nom} (${c.telephone})</option>`).join('');
+  }
+
+  document.getElementById('form-creer-candidat')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const f = e.target;
+    const recto = await lireFichier(f.permisRecto);
+    const verso = await lireFichier(f.permisVerso);
+    if (recto === 'FICHIER_TROP_LOURD_LOCAL' || verso === 'FICHIER_TROP_LOURD_LOCAL') {
+      document.getElementById('cand-feedback').textContent = 'Chaque fichier doit faire moins de 900 Ko en mode local.';
+      return;
+    }
+    const cands = lire(CLES.CANDS);
+    const dossier = {
+      id: 'CAND-' + Date.now(),
+      nom: `${f.nom.value.trim()} ${f.prenom.value.trim()}`.trim(),
+      telephone: f.telephone.value.trim(),
+      codeHash: await hashCode(f.codeAcces.value.trim()),
+      docs: { permisRecto: recto, permisVerso: verso },
+      createdAt: new Date().toISOString()
+    };
+    cands.unshift(dossier);
+    ecrire(CLES.CANDS, cands);
+    f.reset();
+    rafraichirSelectCandidats();
+    document.getElementById('cand-feedback').textContent = `Espace candidat créé (${dossier.id}). Vous pouvez finaliser vos pièces ci-dessous.`;
+  });
+
+  document.getElementById('form-finaliser-profil')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const f = e.target;
+    const cands = lire(CLES.CANDS);
+    const cand = cands.find(c => c.id === f.candidatId.value);
+    if (!cand) return;
+
+    const extrait = await lireFichier(f.extraitNaissance);
+    const cni = await lireFichier(f.pieceIdentite);
+    const photo = await lireFichier(f.photoProfil);
+
+    const drivers = lire(CLES.DRIVERS);
+    const driverId = 'DRV-' + Date.now();
+    drivers.unshift({
+      driverId,
+      nom: cand.nom,
+      telephone: cand.telephone,
+      codeHash: cand.codeHash,
+      residence: f.residence.value.trim(),
+      statutRh: 'Actif',
+      docs: {
+        permisRecto: cand.docs?.permisRecto || '',
+        permisVerso: cand.docs?.permisVerso || '',
+        extraitNaissance: extrait,
+        pieceIdentite: cni,
+        photoProfil: photo
+      }
+    });
+    ecrire(CLES.DRIVERS, drivers);
+    ecrire(CLES.CANDS, cands.filter(c => c.id !== cand.id));
+    f.reset();
+    rafraichirSelectCandidats();
+    document.getElementById('cand-feedback').textContent = 'Profil livreur activé. Connectez-vous dans Profil Livreur.';
+  });
+
+  function afficherProfilConnecte() {
+    const sess = JSON.parse(sessionStorage.getItem(CLES.SESSION) || 'null');
+    const contenu = document.getElementById('profil-livreur-contenu');
+    const logoutBtn = document.getElementById('btn-logout-livreur');
+    const loginForm = document.getElementById('form-login-livreur');
+    if (!contenu || !logoutBtn || !loginForm) return;
+
+    if (!sess?.driverId) {
+      contenu.classList.add('hidden');
+      logoutBtn.classList.add('hidden');
+      loginForm.classList.remove('hidden');
+      return;
+    }
+
+    const me = lire(CLES.DRIVERS).find(d => d.driverId === sess.driverId);
+    if (!me) return;
+
+    loginForm.classList.add('hidden');
+    logoutBtn.classList.remove('hidden');
+    contenu.classList.remove('hidden');
+
+    document.getElementById('profil-nom').textContent = me.nom;
+    document.getElementById('profil-tel').textContent = me.telephone;
+    document.getElementById('profil-residence').textContent = me.residence || 'Non renseignée';
+    document.getElementById('profil-statut').textContent = me.statutRh;
+    document.getElementById('profil-docs-etat').textContent =
+      `Pièces : Permis R/V (${me.docs?.permisRecto ? 'OK' : '-'}/${me.docs?.permisVerso ? 'OK' : '-'}) • Extrait (${me.docs?.extraitNaissance ? 'OK' : '-'}) • CNI (${me.docs?.pieceIdentite ? 'OK' : '-'})`;
+
+    const img = document.getElementById('profil-photo');
+    if (me.docs?.photoProfil && me.docs.photoProfil.startsWith('data:')) img.src = me.docs.photoProfil;
+
+    const notifLic = lire(CLES.NOTIFS).find(n => n.driverId === me.driverId && n.type === 'LICENCIEMENT' && n.status === 'En attente');
+    const blocLic = document.getElementById('notif-licenciement-bloc');
+    if (notifLic && blocLic) {
+      blocLic.classList.remove('hidden');
+      document.getElementById('notif-licenciement-motif').textContent = `Motif : ${notifLic.motif}`;
+      document.getElementById('btn-accepter-licenciement').onclick = () => {
+        const notifs = lire(CLES.NOTIFS).map(n => n.id === notifLic.id ? { ...n, status: 'Accepté', acceptedAt: new Date().toISOString() } : n);
+        ecrire(CLES.NOTIFS, notifs);
+        ecrire(CLES.DRIVERS, lire(CLES.DRIVERS).map(d => d.driverId === me.driverId ? { ...d, statutRh: 'Licencié' } : d));
+        afficherProfilConnecte();
+      };
+    } else if (blocLic) {
+      blocLic.classList.add('hidden');
+    }
+  }
+
+  document.getElementById('form-login-livreur')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const f = e.target;
+    const tel = f.telephone.value.trim();
+    const hash = await hashCode(f.codeAcces.value.trim());
+    const me = lire(CLES.DRIVERS).find(d => d.telephone === tel && d.codeHash === hash);
+    const fb = document.getElementById('profil-feedback');
+    if (!me) { fb.textContent = 'Téléphone ou code d’accès incorrect.'; return; }
+    sessionStorage.setItem(CLES.SESSION, JSON.stringify({ driverId: me.driverId }));
+    fb.textContent = '';
+    afficherProfilConnecte();
+  });
+
+  document.getElementById('btn-logout-livreur')?.addEventListener('click', () => {
+    sessionStorage.removeItem(CLES.SESSION);
+    afficherProfilConnecte();
+  });
+
+  document.getElementById('form-demission-livreur')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const sess = JSON.parse(sessionStorage.getItem(CLES.SESSION) || 'null');
+    if (!sess?.driverId) return;
+    const f = e.target;
+    const chosen = new Date(f.dateEffet.value);
+    const minDate = new Date(Date.now() + 30 * 24 * 3600 * 1000);
+    const fb = document.getElementById('profil-feedback');
+    if (isNaN(chosen) || chosen < minDate) {
+      fb.textContent = 'La date d’effet doit respecter un préavis d’au moins 1 mois (30 jours).';
+      return;
+    }
+    const notifs = lire(CLES.NOTIFS);
+    notifs.unshift({
+      id: 'DEM-' + Date.now(),
+      type: 'DEMISSION',
+      driverId: sess.driverId,
+      motif: f.motif.value.trim(),
+      dateEffet: chosen.toISOString().slice(0, 10),
+      status: 'En attente'
+    });
+    ecrire(CLES.NOTIFS, notifs);
+    ecrire(CLES.DRIVERS, lire(CLES.DRIVERS).map(d => d.driverId === sess.driverId ? { ...d, statutRh: 'Démission en attente' } : d));
+    f.reset();
+    fb.textContent = 'Demande de démission transmise au gestionnaire.';
+    afficherProfilConnecte();
+  });
+
+  document.addEventListener('DOMContentLoaded', () => {
+    rafraichirSelectCandidats();
+    afficherProfilConnecte();
+  });
+})();
+</script>
 <script>
   function ouvrirEspaceRh(cible) {
     const secCandidat = document.getElementById('espace-candidat-livreur');
