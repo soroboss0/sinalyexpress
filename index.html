@@ -3053,59 +3053,61 @@
     } catch (e) {}
   }
 
-  // 1) Capture du formulaire de pré-inscription livreur
-  const form = document.querySelector('#courier-pre-registration-form')
-    || Array.from(document.querySelectorAll('form')).find(f =>
-      /livreur|coursier|partenaire|véhicule|vehicule/i.test(f.textContent || '')
-    );
+function extraireEtEnregistrer(sourceEl) {
+  const scope = sourceEl?.closest('section, form, div') || document;
+  const nom = (scope.querySelector('[name="nom"], #courierName, #partnerName, input[placeholder*="Koné"], input[type="text"]')?.value || '').trim();
+  const telephone = (scope.querySelector('[name="telephone"], #courierPhone, #partnerPhone, input[placeholder*="07"], input[type="tel"]')?.value || '').trim();
+  const zone = (scope.querySelector('select')?.value || 'Man').trim();
+  const vehicule = (
+    scope.querySelector('[data-vehicle].active, .vehicle-btn.active, input[name="vehicle"]:checked')?.dataset?.vehicle
+    || scope.querySelector('[data-vehicle].active, .vehicle-btn.active')?.textContent
+    || 'Moto'
+  ).trim();
 
-  if (form) {
-    form.addEventListener('submit', function (e) {
-      e.preventDefault();
+  if (!nom || !telephone) return false;
 
-      const nom = (form.querySelector('[name="nom"], #courierName, input[placeholder*="Koné"], input[type="text"]')?.value || '').trim();
-      const telephone = (form.querySelector('[name="telephone"], #courierPhone, input[placeholder*="07"], input[type="tel"]')?.value || '').trim();
-      const zone = (form.querySelector('select')?.value || 'Man').trim();
-      const vehicule = (
-        form.querySelector('[data-vehicle].active, .vehicle-btn.active, input[name="vehicle"]:checked')?.dataset?.vehicle
-        || form.querySelector('[data-vehicle].active, .vehicle-btn.active')?.textContent
-        || 'Moto'
-      ).trim();
+  const candidature = {
+    id: 'COUR-' + Date.now(),
+    nom,
+    telephone,
+    zone,
+    vehicule,
+    statut: 'En attente',
+    date: new Date().toISOString()
+  };
 
-      if (!nom || !telephone) return;
+  const liste = lireCandidatures();
+  liste.unshift(candidature);
+  enregistrerCandidatures(liste);
+  afficherBoiteGestionnaire();
 
-      const candidature = {
-        id: 'COUR-' + Date.now(),
-        nom,
-        telephone,
-        zone,
-        vehicule,
-        statut: 'En attente',
-        date: new Date().toISOString()
-      };
-
-      const liste = lireCandidatures();
-      liste.unshift(candidature);
-      enregistrerCandidatures(liste);
-      afficherBoiteGestionnaire();
-
-      // Envoi distant optionnel (recommandé pour recevoir les demandes depuis d'autres téléphones)
-      if (ENDPOINT_DISTANT) {
-        fetch(ENDPOINT_DISTANT, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(candidature)
-        }).catch(() => {});
-      }
-
-      // Copie e-mail vers la boîte du gestionnaire
-      const sujet = encodeURIComponent('Pré-inscription Coursier SINALY CHAP-CHAP - ' + nom);
-      const corps = encodeURIComponent(
-        `Nom: ${nom}\nTéléphone: ${telephone}\nZone (Man): ${zone}\nVéhicule: ${vehicule}\nRéf: ${candidature.id}`
-      );
-      window.location.href = `mailto:${EMAIL_GESTIONNAIRE}?subject=${sujet}&body=${corps}`;
-    });
+  if (ENDPOINT_DISTANT) {
+    fetch(ENDPOINT_DISTANT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(candidature)
+    }).catch(() => {});
   }
+  return true;
+}
+
+document.addEventListener('submit', function (e) {
+  const f = e.target;
+  if (!f || !/livreur|coursier|partenaire|véhicule|vehicule/i.test(f.textContent || '')) return;
+  extraireEtEnregistrer(f);
+}, true);
+
+document.addEventListener('click', function (e) {
+  const btn = e.target.closest('button, [role="button"]');
+  if (!btn) return;
+  const txt = (btn.textContent || '').trim();
+  if (/pré-?inscription|envoyer ma candidature|devenir livreur|s'inscrire/i.test(txt)) {
+    extraireEtEnregistrer(btn);
+  }
+  if (/gestionnaire|énumérateur/i.test(txt)) {
+    setTimeout(afficherBoiteGestionnaire, 150);
+  }
+}, true);
 
   // 2) Affichage automatique dans la boîte de l'Espace Gestionnaire
   function afficherBoiteGestionnaire() {
