@@ -120,15 +120,6 @@
                         <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
                         <span>Espace Livreurs & Gestion</span>
                     </a>
-                    <a href="#espace-candidat-livreur" onclick="event.preventDefault(); ouvrirEspaceRh('candidat');" class="hover:text-yellow-400 transition whitespace-nowrap">
-  Espace Candidat
-</a>
-                    <a href="#profil-livreur" onclick="event.preventDefault(); ouvrirEspaceRh('profil');" class="hover:text-yellow-400 transition whitespace-nowrap">
-  Profil Livreur
-</a>
-                    <a href="#documents-rh" onclick="event.preventDefault(); ouvrirEspaceRh('documents');" class="hover:text-yellow-400 transition whitespace-nowrap">
-  Documents
-</a>
                     <a href="#partenaires" class="hover:text-brand-orange transition-colors">Devenir Partenaire</a>
                     <a href="#telecharger" class="hover:text-brand-orange transition-colors">Télécharger</a>
                 </nav>
@@ -3525,6 +3516,100 @@ document.addEventListener('click', function (e) {
   }
 </script>
     <!-- Volet Documents : sauvegarde & traitement des dossiers / inscriptions -->
+    <!-- Profil Livreur unifié (Création dossier + Connexion privée + Pièces + Démission/Licenciement) -->
+<section id="profil-livreur" class="hidden max-w-5xl mx-auto my-8 px-4">
+  <div class="rounded-2xl p-6 border-2 border-[#ff6a00] bg-[#0b1b3a] text-white space-y-6">
+    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700 pb-3">
+      <div>
+        <h2 class="text-xl font-bold text-[#ff6a00]">Profil Livreur</h2>
+        <p class="text-sm text-slate-300">Créez ou complétez votre dossier livreur, puis accédez à votre espace privé protégé.</p>
+      </div>
+      <button id="btn-logout-livreur" type="button" class="hidden px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-semibold">
+        Déconnexion
+      </button>
+    </div>
+
+    <!-- Création / Complétion directe du Profil Livreur -->
+    <form id="form-creation-profil-livreur" class="rounded-xl p-4 bg-slate-900/70 border border-slate-700 grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="md:col-span-3 text-sm font-bold text-[#f7c600]">Créer ou finaliser mon Profil Livreur</div>
+      <input name="nom" type="text" required placeholder="Nom" class="rounded-lg px-3 py-2 text-slate-900 bg-white">
+      <input name="prenom" type="text" required placeholder="Prénom" class="rounded-lg px-3 py-2 text-slate-900 bg-white">
+      <input name="telephone" type="tel" required placeholder="Téléphone (ex. 07 87 87 80 80)" class="rounded-lg px-3 py-2 text-slate-900 bg-white">
+      <input name="residence" type="text" required placeholder="Informations de résidence (Man)" class="rounded-lg px-3 py-2 text-slate-900 bg-white md:col-span-2">
+      <input name="codeAcces" type="password" required minlength="4" placeholder="Code d'accès profil livreur" class="rounded-lg px-3 py-2 text-slate-900 bg-white">
+
+      <label class="text-xs text-slate-200 flex flex-col gap-1">
+        Permis de conduire (Recto)
+        <input name="permisRecto" type="file" accept="image/*,.pdf" required class="text-xs file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-[#f7c600] file:text-[#0b1b3a] file:font-semibold">
+      </label>
+      <label class="text-xs text-slate-200 flex flex-col gap-1">
+        Permis de conduire (Verso)
+        <input name="permisVerso" type="file" accept="image/*,.pdf" required class="text-xs file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-[#f7c600] file:text-[#0b1b3a] file:font-semibold">
+      </label>
+      <label class="text-xs text-slate-200 flex flex-col gap-1">
+        Photo de profil livreur
+        <input name="photoProfil" type="file" accept="image/*" required class="text-xs file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-slate-700 file:text-white">
+      </label>
+      <label class="text-xs text-slate-200 flex flex-col gap-1">
+        Extrait de naissance
+        <input name="extraitNaissance" type="file" accept="image/*,.pdf" required class="text-xs file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-slate-700 file:text-white">
+      </label>
+      <label class="text-xs text-slate-200 flex flex-col gap-1 md:col-span-2">
+        Pièce d'identité (CNI / Passeport)
+        <input name="pieceIdentite" type="file" accept="image/*,.pdf" required class="text-xs file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-slate-700 file:text-white">
+      </label>
+
+      <div class="md:col-span-3 flex justify-end">
+        <button type="submit" class="px-5 py-2.5 rounded-lg bg-[#ff6a00] hover:bg-orange-500 text-white font-semibold">
+          Enregistrer mon Profil Livreur
+        </button>
+      </div>
+    </form>
+
+    <!-- Connexion privée (isolation stricte par compte) -->
+    <form id="form-login-livreur" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <input name="telephone" type="tel" required placeholder="Numéro de téléphone" class="rounded-lg px-3 py-2 text-slate-900 bg-white">
+      <input name="codeAcces" type="password" required placeholder="Code d'accès" class="rounded-lg px-3 py-2 text-slate-900 bg-white">
+      <button type="submit" class="rounded-lg bg-[#f7c600] hover:bg-yellow-300 text-[#0b1b3a] font-bold px-4 py-2">
+        Se connecter à mon profil
+      </button>
+    </form>
+
+    <div id="profil-livreur-contenu" class="hidden space-y-5">
+      <div id="notif-licenciement-bloc" class="hidden rounded-xl p-4 bg-red-950 border border-red-500 space-y-2">
+        <p class="font-bold text-red-200">Notification de licenciement obligatoire</p>
+        <p id="notif-licenciement-motif" class="text-sm text-red-100"></p>
+        <button id="btn-accepter-licenciement" type="button" class="px-4 py-2 rounded-lg bg-white text-red-900 font-bold text-sm">
+          Accepter la notification de licenciement
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-4 bg-slate-900/80 p-4 rounded-xl border border-slate-700">
+        <img id="profil-photo" alt="Photo de profil" class="w-24 h-24 rounded-xl object-cover bg-slate-800 border border-[#f7c600]">
+        <div class="md:col-span-3 space-y-1 text-sm">
+          <p><span class="text-slate-400">Nom complet :</span> <strong id="profil-nom"></strong></p>
+          <p><span class="text-slate-400">Téléphone :</span> <span id="profil-tel"></span></p>
+          <p><span class="text-slate-400">Résidence :</span> <span id="profil-residence"></span></p>
+          <p><span class="text-slate-400">Statut RH :</span> <span id="profil-statut" class="font-semibold text-[#f7c600]"></span></p>
+          <p id="profil-docs-etat" class="text-xs text-slate-300 pt-1"></p>
+        </div>
+      </div>
+
+      <form id="form-demission-livreur" class="rounded-xl p-4 bg-slate-900/60 border border-slate-700 grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div class="md:col-span-3 text-sm font-semibold text-[#f7c600]">Demande de démission (préavis minimum : 1 mois / 30 jours)</div>
+        <input name="motif" type="text" required placeholder="Motif de démission" class="rounded-lg px-3 py-2 text-slate-900 bg-white md:col-span-2">
+        <input name="dateEffet" type="date" required class="rounded-lg px-3 py-2 text-slate-900 bg-white">
+        <div class="md:col-span-3 flex justify-end">
+          <button type="submit" class="px-4 py-2 rounded-lg bg-[#ff6a00] hover:bg-orange-500 text-white text-sm font-semibold">
+            Soumettre la demande au gestionnaire
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <p id="profil-feedback" class="text-sm text-amber-300"></p>
+  </div>
+</section>
 <section id="documents-rh" class="hidden max-w-5xl mx-auto my-8 px-4">
   <div class="rounded-2xl p-6 border-2 border-[#f7c600] bg-[#0b1b3a] text-white space-y-5">
     <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700 pb-3">
@@ -3818,6 +3903,238 @@ document.addEventListener('click', function (e) {
 
   document.addEventListener('DOMContentLoaded', rendreToutRh);
   window.addEventListener('storage', rendreToutRh);
+})();
+</script>
+    (() => {
+  const CLE_PRE = 'sinaly_chap_chap_candidatures_coursiers';
+  const CLE_DRIVERS = 'sinaly_chap_chap_profils_livreurs';
+  const CLE_NOTIFS = 'sinaly_chap_chap_notifications_rh';
+  const CLE_SESSION = 'sinaly_chap_chap_session_livreur_prive';
+
+  const lire = (k) => { try { return JSON.parse(localStorage.getItem(k) || '[]'); } catch { return []; } };
+  const ecrire = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+
+  const normTel = (t) => String(t || '').replace(/\D+/g, '');
+
+  // Déduplique la liste existante au chargement
+  function dedupliquerPreinscriptions() {
+    const raw = lire(CLE_PRE);
+    const seen = new Set();
+    const clean = [];
+    for (const item of raw) {
+      const key = `${normTel(item.telephone)}|${String(item.nom || '').trim().toLowerCase()}|${item.statut || 'En attente'}`;
+      if (!seen.has(key)) {
+        seen.add(key);
+        clean.push(item);
+      }
+    }
+    ecrire(CLE_PRE, clean);
+    return clean;
+  }
+
+  // Garde-fou anti-double déclenchement (800 ms)
+  let dernierEnvoiKey = '';
+  let dernierEnvoiTs = 0;
+
+  window.sinalyAjouterPreinscriptionUnique = function (data) {
+    const nom = String(data.nom || '').trim();
+    const telephone = String(data.telephone || '').trim();
+    if (!nom || !telephone) return;
+
+    const sig = `${normTel(telephone)}|${nom.toLowerCase()}`;
+    const now = Date.now();
+    if (sig === dernierEnvoiKey && now - dernierEnvoiTs < 800) return;
+    dernierEnvoiKey = sig;
+    dernierEnvoiTs = now;
+
+    const liste = dedupliquerPreinscriptions();
+    const existeDeja = liste.some(x =>
+      normTel(x.telephone) === normTel(telephone) &&
+      String(x.nom || '').trim().toLowerCase() === nom.toLowerCase() &&
+      (x.statut || 'En attente') === 'En attente' &&
+      (now - new Date(x.date || 0).getTime() < 30000)
+    );
+    if (existeDeja) return;
+
+    liste.unshift({
+      id: 'PRE-' + now,
+      nom,
+      telephone,
+      zone: String(data.zone || 'Man').trim(),
+      vehicule: String(data.vehicule || 'Moto').trim(),
+      statut: 'En attente',
+      date: new Date().toISOString()
+    });
+    ecrire(CLE_PRE, liste);
+  };
+
+  async function hashCode(val) {
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(val)));
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  function lireFichier(input) {
+    return new Promise((resolve) => {
+      const f = input?.files?.[0];
+      if (!f) return resolve('');
+      if (f.size > 900 * 1024) return resolve('FICHIER_TROP_LOURD_LOCAL');
+      const r = new FileReader();
+      r.onload = () => resolve(String(r.result || ''));
+      r.onerror = () => resolve('');
+      r.readAsDataURL(f);
+    });
+  }
+
+  document.getElementById('form-creation-profil-livreur')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const f = e.target;
+    const fb = document.getElementById('profil-feedback');
+
+    const recto = await lireFichier(f.permisRecto);
+    const verso = await lireFichier(f.permisVerso);
+    const photo = await lireFichier(f.photoProfil);
+    const extrait = await lireFichier(f.extraitNaissance);
+    const cni = await lireFichier(f.pieceIdentite);
+
+    if ([recto, verso, photo, extrait, cni].includes('FICHIER_TROP_LOURD_LOCAL')) {
+      if (fb) fb.textContent = 'Chaque fichier doit faire moins de 900 Ko en stockage local.';
+      return;
+    }
+
+    const drivers = lire(CLE_DRIVERS);
+    const telNorm = normTel(f.telephone.value);
+    const nomComplet = `${f.nom.value.trim()} ${f.prenom.value.trim()}`.trim();
+    const codeHash = await hashCode(f.codeAcces.value.trim());
+
+    const nouveauProfil = {
+      driverId: 'DRV-' + Date.now(),
+      nom: nomComplet,
+      telephone: f.telephone.value.trim(),
+      residence: f.residence.value.trim(),
+      codeHash,
+      statutRh: 'Actif',
+      docs: { permisRecto: recto, permisVerso: verso, photoProfil: photo, extraitNaissance: extrait, pieceIdentite: cni }
+    };
+
+    const idx = drivers.findIndex(d => normTel(d.telephone) === telNorm);
+    if (idx >= 0) {
+      drivers[idx] = { ...drivers[idx], ...nouveauProfil, driverId: drivers[idx].driverId };
+    } else {
+      drivers.unshift(nouveauProfil);
+    }
+    ecrire(CLE_DRIVERS, drivers);
+    f.reset();
+    if (fb) fb.textContent = 'Profil livreur enregistré. Connectez-vous ci-dessous avec votre téléphone et votre code.';
+  });
+
+  function afficherProfilConnecte() {
+    const sess = JSON.parse(sessionStorage.getItem(CLE_SESSION) || 'null');
+    const contenu = document.getElementById('profil-livreur-contenu');
+    const logoutBtn = document.getElementById('btn-logout-livreur');
+    const loginForm = document.getElementById('form-login-livreur');
+    if (!contenu || !logoutBtn || !loginForm) return;
+
+    if (!sess?.driverId) {
+      contenu.classList.add('hidden');
+      logoutBtn.classList.add('hidden');
+      loginForm.classList.remove('hidden');
+      return;
+    }
+
+    const me = lire(CLE_DRIVERS).find(d => d.driverId === sess.driverId);
+    if (!me) return;
+
+    loginForm.classList.add('hidden');
+    logoutBtn.classList.remove('hidden');
+    contenu.classList.remove('hidden');
+
+    document.getElementById('profil-nom').textContent = me.nom;
+    document.getElementById('profil-tel').textContent = me.telephone;
+    document.getElementById('profil-residence').textContent = me.residence || 'Non renseignée';
+    document.getElementById('profil-statut').textContent = me.statutRh;
+    document.getElementById('profil-docs-etat').textContent =
+      `Pièces : Permis R/V (${me.docs?.permisRecto ? 'OK' : '-'}/${me.docs?.permisVerso ? 'OK' : '-'}) • Extrait (${me.docs?.extraitNaissance ? 'OK' : '-'}) • CNI (${me.docs?.pieceIdentite ? 'OK' : '-'})`;
+
+    const img = document.getElementById('profil-photo');
+    if (me.docs?.photoProfil && me.docs.photoProfil.startsWith('data:')) img.src = me.docs.photoProfil;
+
+    const notifLic = lire(CLE_NOTIFS).find(n => n.driverId === me.driverId && n.type === 'LICENCIEMENT' && n.status === 'En attente');
+    const blocLic = document.getElementById('notif-licenciement-bloc');
+    if (notifLic && blocLic) {
+      blocLic.classList.remove('hidden');
+      document.getElementById('notif-licenciement-motif').textContent = `Motif : ${notifLic.motif}`;
+      document.getElementById('btn-accepter-licenciement').onclick = () => {
+        ecrire(CLE_NOTIFS, lire(CLE_NOTIFS).map(n => n.id === notifLic.id ? { ...n, status: 'Accepté', acceptedAt: new Date().toISOString() } : n));
+        ecrire(CLE_DRIVERS, lire(CLE_DRIVERS).map(d => d.driverId === me.driverId ? { ...d, statutRh: 'Licencié' } : d));
+        afficherProfilConnecte();
+      };
+    } else if (blocLic) {
+      blocLic.classList.add('hidden');
+    }
+  }
+
+  document.getElementById('form-login-livreur')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const f = e.target;
+    const hash = await hashCode(f.codeAcces.value.trim());
+    const me = lire(CLE_DRIVERS).find(d => normTel(d.telephone) === normTel(f.telephone.value) && d.codeHash === hash);
+    const fb = document.getElementById('profil-feedback');
+    if (!me) { if (fb) fb.textContent = 'Téléphone ou code d’accès incorrect.'; return; }
+    sessionStorage.setItem(CLE_SESSION, JSON.stringify({ driverId: me.driverId }));
+    if (fb) fb.textContent = '';
+    afficherProfilConnecte();
+  });
+
+  document.getElementById('btn-logout-livreur')?.addEventListener('click', () => {
+    sessionStorage.removeItem(CLE_SESSION);
+    afficherProfilConnecte();
+  });
+
+  document.getElementById('form-demission-livreur')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const sess = JSON.parse(sessionStorage.getItem(CLE_SESSION) || 'null');
+    if (!sess?.driverId) return;
+    const f = e.target;
+    const chosen = new Date(f.dateEffet.value);
+    const minDate = new Date(Date.now() + 30 * 24 * 3600 * 1000);
+    const fb = document.getElementById('profil-feedback');
+    if (isNaN(chosen) || chosen < minDate) {
+      if (fb) fb.textContent = 'La date d’effet doit respecter un préavis d’au moins 1 mois (30 jours).';
+      return;
+    }
+    const notifs = lire(CLE_NOTIFS);
+    notifs.unshift({
+      id: 'DEM-' + Date.now(), type: 'DEMISSION', driverId: sess.driverId,
+      motif: f.motif.value.trim(), dateEffet: chosen.toISOString().slice(0, 10), status: 'En attente'
+    });
+    ecrire(CLE_NOTIFS, notifs);
+    ecrire(CLE_DRIVERS, lire(CLE_DRIVERS).map(d => d.driverId === sess.driverId ? { ...d, statutRh: 'Démission en attente' } : d));
+    f.reset();
+    if (fb) fb.textContent = 'Demande de démission transmise au gestionnaire.';
+    afficherProfilConnecte();
+  });
+
+  window.ouvrirEspaceRh = function (cible) {
+    const secProfil = document.getElementById('profil-livreur');
+    const secDocs = document.getElementById('documents-rh');
+    if (secProfil) secProfil.classList.add('hidden');
+    if (secDocs) secDocs.classList.add('hidden');
+
+    if (cible === 'profil' && secProfil) {
+      secProfil.classList.remove('hidden');
+      secProfil.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      afficherProfilConnecte();
+    }
+    if (cible === 'documents' && secDocs) {
+      secDocs.classList.remove('hidden');
+      secDocs.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
+  document.addEventListener('DOMContentLoaded', () => {
+    dedupliquerPreinscriptions();
+    afficherProfilConnecte();
+  });
 })();
 </script>
 </body>
