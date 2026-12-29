@@ -126,6 +126,9 @@
                     <a href="#profil-livreur" onclick="event.preventDefault(); ouvrirEspaceRh('profil');" class="hover:text-yellow-400 transition whitespace-nowrap">
   Profil Livreur
 </a>
+                    <a href="#documents-rh" onclick="event.preventDefault(); ouvrirEspaceRh('documents');" class="hover:text-yellow-400 transition whitespace-nowrap">
+  Documents
+</a>
                     <a href="#partenaires" class="hover:text-brand-orange transition-colors">Devenir Partenaire</a>
                     <a href="#telecharger" class="hover:text-brand-orange transition-colors">Télécharger</a>
                 </nav>
@@ -3520,6 +3523,253 @@ document.addEventListener('click', function (e) {
       secProfil.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
   }
+</script>
+    <!-- Volet Documents : sauvegarde & traitement des dossiers / inscriptions -->
+<section id="documents-rh" class="hidden max-w-5xl mx-auto my-8 px-4">
+  <div class="rounded-2xl p-6 border-2 border-[#f7c600] bg-[#0b1b3a] text-white space-y-5">
+    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700 pb-3">
+      <div>
+        <h2 class="text-xl font-bold text-[#f7c600]">Documents &amp; Archivage des Inscriptions</h2>
+        <p class="text-sm text-slate-300">Sauvegarde JSON des dossiers, archives des pré-inscriptions (acceptées / rejetées) et pièces livreurs.</p>
+      </div>
+      <button id="btn-export-rh-json" type="button" class="px-4 py-2 rounded-lg bg-[#ff6a00] hover:bg-orange-500 text-white text-sm font-semibold">
+        Exporter sauvegarde JSON
+      </button>
+    </div>
+
+    <div id="liste-archives-rh" class="space-y-2 text-sm"></div>
+    <div id="liste-docs-livreurs" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm"></div>
+  </div>
+</section>
+
+<!-- Suivi RH intégré dans l'Espace Gestionnaire -->
+<div id="sinaly-rh-manager-box" class="max-w-5xl mx-auto my-6 px-4">
+  <div class="rounded-2xl p-6 border-2 border-[#ff6a00] bg-[#0b1b3a] text-white space-y-5">
+    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700 pb-3">
+      <div>
+        <h3 class="text-lg font-bold text-[#f7c600]">Suivi RH — Pré-inscriptions, Démissions &amp; Licenciements</h3>
+        <p class="text-xs text-slate-300">Réception des demandes livreurs, décision Accepté / Rejeté et transmission vers l’Espace Candidat.</p>
+      </div>
+      <button id="btn-refresh-rh" type="button" class="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-semibold">
+        Actualiser RH
+      </button>
+    </div>
+
+    <div>
+      <h4 class="text-sm font-bold text-[#ff6a00] mb-2">Pré-inscriptions en attente</h4>
+      <div id="rh-liste-preinscriptions" class="space-y-2"></div>
+    </div>
+
+    <div>
+      <h4 class="text-sm font-bold text-[#ff6a00] mb-2">Demandes de démission (préavis 1 mois)</h4>
+      <div id="rh-liste-demissions" class="space-y-2"></div>
+    </div>
+
+    <div>
+      <h4 class="text-sm font-bold text-[#ff6a00] mb-2">Profils livreurs actifs &amp; licenciement</h4>
+      <div id="rh-liste-livreurs" class="space-y-2"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const CLES = {
+    PRE: 'sinaly_chap_chap_candidatures_coursiers',
+    HIST: 'sinaly_chap_chap_historique_candidatures',
+    CANDS: 'sinaly_chap_chap_espaces_candidats',
+    DRIVERS: 'sinaly_chap_chap_profils_livreurs',
+    NOTIFS: 'sinaly_chap_chap_notifications_rh'
+  };
+
+  const lire = (k) => { try { return JSON.parse(localStorage.getItem(k) || '[]'); } catch { return []; } };
+  const ecrire = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+
+  async function hashCode(val) {
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(val)));
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  // Rattache automatiquement la boîte RH à l'Espace Gestionnaire s'il existe
+  function placerBoiteRh() {
+    const box = document.getElementById('sinaly-rh-manager-box');
+    const cible = document.getElementById('ops-panel-manager')
+      || document.getElementById('manager-panel')
+      || Array.from(document.querySelectorAll('section, div')).find(el =>
+        /Énumérateur par Livreur|Historique complet des livraisons/i.test(el.textContent || '')
+      );
+    if (box && cible && !cible.contains(box)) {
+      cible.appendChild(box);
+    }
+  }
+
+  window.rhTraiterPreinscription = async function (id, decision) {
+    const motif = decision === 'Rejeté' ? (prompt('Motif du rejet :') || 'Non précisé') : 'Accepté par le gestionnaire';
+    const pre = lire(CLES.PRE);
+    const item = pre.find(x => x.id === id);
+    if (!item) return;
+
+    const hist = lire(CLES.HIST);
+    hist.unshift({ ...item, decision, motif, decidedAt: new Date().toISOString() });
+    ecrire(CLES.HIST, hist);
+    ecrire(CLES.PRE, pre.filter(x => x.id !== id));
+
+    if (decision === 'Accepté') {
+      const code = prompt(`Code d'accès Espace Candidat pour ${item.nom} :`) || ('CAND-' + Math.floor(1000 + Math.random() * 9000));
+      const cands = lire(CLES.CANDS);
+      cands.unshift({
+        id: 'CAND-' + Date.now(),
+        preId: item.id,
+        nom: item.nom,
+        telephone: item.telephone,
+        zone: item.zone || 'Man',
+        vehicule: item.vehicule || 'Moto',
+        codeHash: await hashCode(code),
+        docs: {},
+        createdAt: new Date().toISOString()
+      });
+      ecrire(CLES.CANDS, cands);
+      alert(`Pré-inscription acceptée. Dossier transmis à l'Espace Candidat (code : ${code}).`);
+    }
+    rendreToutRh();
+  };
+
+  window.rhDeciderDemission = function (notifId, decision) {
+    const notifs = lire(CLES.NOTIFS).map(n => n.id === notifId ? { ...n, status: decision, decidedAt: new Date().toISOString() } : n);
+    ecrire(CLES.NOTIFS, notifs);
+    const notif = notifs.find(n => n.id === notifId);
+    if (notif) {
+      ecrire(CLES.DRIVERS, lire(CLES.DRIVERS).map(d =>
+        d.driverId === notif.driverId ? { ...d, statutRh: decision === 'Accepté' ? 'Démissionné' : 'Actif' } : d
+      ));
+    }
+    rendreToutRh();
+  };
+
+  window.rhLicencier = function (driverId) {
+    const motif = prompt('Motif du licenciement (obligatoire) :');
+    if (!motif || !motif.trim()) return;
+    const notifs = lire(CLES.NOTIFS);
+    notifs.unshift({
+      id: 'LIC-' + Date.now(),
+      type: 'LICENCIEMENT',
+      driverId,
+      motif: motif.trim(),
+      status: 'En attente',
+      createdAt: new Date().toISOString()
+    });
+    ecrire(CLES.NOTIFS, notifs);
+    ecrire(CLES.DRIVERS, lire(CLES.DRIVERS).map(d =>
+      d.driverId === driverId ? { ...d, statutRh: 'Licenciement à accepter' } : d
+    ));
+    rendreToutRh();
+  };
+
+  function rendreToutRh() {
+    placerBoiteRh();
+
+    const pre = lire(CLES.PRE);
+    const hist = lire(CLES.HIST);
+    const drivers = lire(CLES.DRIVERS);
+    const notifs = lire(CLES.NOTIFS);
+
+    const preEl = document.getElementById('rh-liste-preinscriptions');
+    if (preEl) {
+      preEl.innerHTML = pre.length ? pre.map(p => `
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-900 p-3 rounded-xl border border-slate-700 text-sm">
+          <div><strong>${p.nom}</strong> — ${p.telephone} <span class="text-slate-400">(${p.zone || 'Man'} • ${p.vehicule || 'Moto'})</span></div>
+          <div class="flex gap-2">
+            <button onclick="rhTraiterPreinscription('${p.id}','Accepté')" class="px-3 py-1 rounded-lg bg-emerald-600 text-white text-xs font-semibold">Accepté</button>
+            <button onclick="rhTraiterPreinscription('${p.id}','Rejeté')" class="px-3 py-1 rounded-lg bg-red-600 text-white text-xs font-semibold">Rejeté</button>
+          </div>
+        </div>
+      `).join('') : '<p class="text-slate-400 text-sm">Aucune pré-inscription en attente.</p>';
+    }
+
+    const demEl = document.getElementById('rh-liste-demissions');
+    const dems = notifs.filter(n => n.type === 'DEMISSION' && n.status === 'En attente');
+    if (demEl) {
+      demEl.innerHTML = dems.length ? dems.map(n => `
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-900 p-3 rounded-xl border border-slate-700 text-sm">
+          <div>Livreur <strong>${n.driverId}</strong> — Effet : <strong>${n.dateEffet}</strong> — Motif : ${n.motif}</div>
+          <div class="flex gap-2">
+            <button onclick="rhDeciderDemission('${n.id}','Accepté')" class="px-3 py-1 rounded-lg bg-emerald-600 text-white text-xs font-semibold">Accepter</button>
+            <button onclick="rhDeciderDemission('${n.id}','Rejeté')" class="px-3 py-1 rounded-lg bg-red-600 text-white text-xs font-semibold">Rejeter</button>
+          </div>
+        </div>
+      `).join('') : '<p class="text-slate-400 text-sm">Aucune demande de démission en attente.</p>';
+    }
+
+    const drvEl = document.getElementById('rh-liste-livreurs');
+    if (drvEl) {
+      drvEl.innerHTML = drivers.length ? drivers.map(d => `
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-900 p-3 rounded-xl border border-slate-700 text-sm">
+          <div><strong>${d.nom}</strong> (${d.telephone}) — Statut : <span class="text-[#f7c600] font-semibold">${d.statutRh}</span></div>
+          <button onclick="rhLicencier('${d.driverId}')" class="px-3 py-1 rounded-lg bg-red-800 text-white text-xs font-semibold">Licencier</button>
+        </div>
+      `).join('') : '<p class="text-slate-400 text-sm">Aucun profil livreur activé pour le moment.</p>';
+    }
+
+    const archEl = document.getElementById('liste-archives-rh');
+    if (archEl) {
+      archEl.innerHTML = hist.length ? hist.map(h => `
+        <div class="bg-slate-900 p-3 rounded-xl border border-slate-700 flex flex-wrap justify-between gap-2">
+          <span><strong>${h.nom}</strong> (${h.telephone}) — <strong>${h.decision}</strong></span>
+          <span class="text-slate-300">Motif : ${h.motif || '-'}</span>
+        </div>
+      `).join('') : '<p class="text-slate-400">Aucune inscription archivée.</p>';
+    }
+
+    const docsEl = document.getElementById('liste-docs-livreurs');
+    if (docsEl) {
+      docsEl.innerHTML = drivers.map(d => `
+        <div class="bg-slate-900 p-3 rounded-xl border border-slate-700">
+          <p class="font-bold text-[#f7c600]">${d.nom} — ${d.residence || 'Résidence non précisée'}</p>
+          <p class="text-xs text-slate-300 mt-1">
+            Permis R/V : ${d.docs?.permisRecto ? 'OK' : '-'}/${d.docs?.permisVerso ? 'OK' : '-'} •
+            Extrait : ${d.docs?.extraitNaissance ? 'OK' : '-'} •
+            CNI : ${d.docs?.pieceIdentite ? 'OK' : '-'} •
+            Photo : ${d.docs?.photoProfil ? 'OK' : '-'}
+          </p>
+        </div>
+      `).join('') || '<p class="text-slate-400">Aucun dossier documentaire archivé.</p>';
+    }
+  }
+
+  document.getElementById('btn-refresh-rh')?.addEventListener('click', rendreToutRh);
+  document.getElementById('btn-export-rh-json')?.addEventListener('click', () => {
+    const payload = {
+      exportedAt: new Date().toISOString(),
+      preInscriptions: lire(CLES.PRE),
+      historique: lire(CLES.HIST),
+      candidats: lire(CLES.CANDS),
+      livreurs: lire(CLES.DRIVERS),
+      notifications: lire(CLES.NOTIFS)
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'sinaly-chap-chap-sauvegarde-rh.json';
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  const originalOuvrir = window.ouvrirEspaceRh;
+  window.ouvrirEspaceRh = function (cible) {
+    const secDocs = document.getElementById('documents-rh');
+    if (secDocs) secDocs.classList.add('hidden');
+    if (typeof originalOuvrir === 'function') originalOuvrir(cible);
+    if (cible === 'documents' && secDocs) {
+      secDocs.classList.remove('hidden');
+      secDocs.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    rendreToutRh();
+  };
+
+  document.addEventListener('DOMContentLoaded', rendreToutRh);
+  window.addEventListener('storage', rendreToutRh);
+})();
 </script>
 </body>
 </html>
