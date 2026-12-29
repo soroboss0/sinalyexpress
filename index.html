@@ -3181,5 +3181,433 @@ document.addEventListener('click', function (e) {
   document.addEventListener('DOMContentLoaded', afficherBoiteGestionnaire);
 })();
 </script>
+    <!-- SINALY CHAP-CHAP : Suite RH unifiée (Supabase + repli localStorage) -->
+<script>
+(() => {
+  const SUPABASE_URL = 'https://VOTRE-PROJET.supabase.co';
+  const SUPABASE_ANON_KEY = 'VOTRE_CLE_ANON_PUBLIQUE';
+  const BUCKET_DOCS = 'documents-livreurs';
+
+  const KEYS = {
+    PRE: 'sinaly_chap_chap_candidatures_coursiers',
+    HIST: 'sinaly_chap_chap_historique_candidatures',
+    CANDS: 'sinaly_chap_chap_espaces_candidats',
+    DRIVERS: 'sinaly_chap_chap_profils_livreurs',
+    NOTIFS: 'sinaly_chap_chap_notifications_rh',
+    SESSION: 'sinaly_chap_chap_session_livreur',
+    JWT: 'sinaly_chap_chap_jwt'
+  };
+
+  const sbReady = () =>
+    /^https?:\/\//.test(SUPABASE_URL) &&
+    !SUPABASE_URL.includes('VOTRE-PROJET') &&
+    SUPABASE_ANON_KEY &&
+    !SUPABASE_ANON_KEY.includes('VOTRE_CLE_ANON_PUBLIQUE');
+
+  const readLocal = (k, fb = []) => {
+    try { return JSON.parse(localStorage.getItem(k) || JSON.stringify(fb)); } catch { return fb; }
+  };
+  const writeLocal = (k, v) => {
+    try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { console.warn('Quota localStorage:', e); }
+  };
+  const getJwt = () => sessionStorage.getItem(KEYS.JWT) || null;
+  const setJwt = (t) => t ? sessionStorage.setItem(KEYS.JWT, t) : sessionStorage.removeItem(KEYS.JWT);
+
+  async function sha256(str) {
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(str)));
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  function fileToDataUrl(file) {
+    return new Promise((res, rej) => {
+      if (!file) return res('');
+      if (file.size > 900 * 1024) return rej(new Error('Fichier > 900 Ko (compressez ou utilisez Supabase).'));
+      const r = new FileReader();
+      r.onload = () => res(String(r.result || ''));
+      r.onerror = rej;
+      r.readAsDataURL(file);
+    });
+  }
+
+  async function sbRest(path, opts = {}, jwt = getJwt()) {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
+      ...opts,
+      headers: {
+        apikey: SUPABASE_ANON_KEY,
+        Authorization: `Bearer ${jwt || SUPABASE_ANON_KEY}`,
+        'Content-Type': 'application/json',
+        ...(opts.headers || {})
+      }
+    });
+    if (!res.ok) throw new Error(await res.text());
+    const txt = await res.text();
+    return txt ? JSON.parse(txt) : null;
+  }
+
+  async function uploadDoc(folder, name, file) {
+    if (!file) return '';
+    if (sbReady()) {
+      const path = `${folder}/${Date.now()}-${name}-${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
+      const res = await fetch(`${SUPABASE_URL}/storage/v1/object/${BUCKET_DOCS}/${path}`, {
+        method: 'POST',
+        headers: {
+          apikey: SUPABASE_ANON_KEY,
+          Authorization: `Bearer ${getJwt() || SUPABASE_ANON_KEY}`,
+          'Content-Type': file.type || 'application/octet-stream',
+          'x-upsert': 'true'
+        },
+        body: file
+      });
+      if (res.ok) return path;
+    }
+    return fileToDataUrl(file);
+  }
+
+  async function resolveDocSrc(val) {
+    if (!val) return '';
+    if (val.startsWith('data:') || val.startsWith('http')) return val;
+    if (!sbReady() || !getJwt()) return '';
+    try {
+      const res = await fetch(`${SUPABASE_URL}/storage/v1/object/sign/${BUCKET_DOCS}/${val}`, {
+        method: 'POST',
+        headers: {
+          apikey: SUPABASE_ANON_KEY,
+          Authorization: `Bearer ${getJwt()}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ expiresIn: 3600 })
+      });
+      if (!res.ok) return '';
+      const d = await res.json();
+      return `${SUPABASE_URL}/storage/v1${d.signedURL}`;
+    } catch { return ''; }
+  }
+
+  async function syncPush(table, payload) {
+    if (!sbReady()) return;
+    try {
+      await sbRest(table, {
+        method: 'POST',
+        headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+        body: JSON.stringify(payload)
+      });
+    } catch (e) { console.warn('Sync Supabase ignorée:', e.message); }
+  }
+
+  // Connexion Supabase optionnelle (gestionnaire ou livreur)
+  window.sinalyAuthSupabase = async function (email, password) {
+    if (!sbReady()) return alert('Configurez SUPABASE_URL et SUPABASE_ANON_KEY.');
+    const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
+      method: 'POST',
+      headers: { apikey: SUPABASE_ANON_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password })
+    });
+    const data = await res.json();
+    if (!res.ok || !data.access_token) return alert(data.error_description || 'Connexion Supabase refusée.');
+    setJwt(data.access_token);
+    alert('Session Supabase active.');
+    render();
+  };
+
+  // Capture pré-inscription existante (formulaire / boutons)
+  function capturePreinscription(scopeEl) {
+    const scope = scopeEl?.closest('section, form, div') || document;
+    const nom = (scope.querySelector('[name="nom"], #courierName, #partnerName, input[placeholder*="Koné"], input[type="text"]')?.value || '').trim();
+    const telephone = (scope.querySelector('[name="telephone"], #courierPhone, #partnerPhone, input[placeholder*="07"], input[type="tel"]')?.value || '').trim();
+    const zone = (scope.querySelector('select')?.value || 'Man').trim();
+    const vehicule = (scope.querySelector('[data-vehicle].active, .vehicle-btn.active, input[name="vehicle"]:checked')?.dataset?.vehicle || 'Moto').trim();
+    if (!nom || !telephone) return;
+
+    const item = { id: 'PRE-' + Date.now(), nom, telephone, zone, vehicule, statut: 'En attente', date: new Date().toISOString() };
+    const list = readLocal(KEYS.PRE);
+    list.unshift(item);
+    writeLocal(KEYS.PRE, list);
+    syncPush('pre_inscriptions', { nom, telephone, zone, vehicule, statut: 'En attente' });
+    render();
+  }
+
+  document.addEventListener('submit', e => {
+    const f = e.target;
+    if (f && /livreur|coursier|partenaire|véhicule|vehicule/i.test(f.textContent || '')) capturePreinscription(f);
+  }, true);
+
+  document.addEventListener('click', e => {
+    const btn = e.target.closest('button, [role="button"]');
+    if (!btn) return;
+    const txt = (btn.textContent || '').trim();
+    if (/pré-?inscription|envoyer ma candidature|devenir livreur|s'inscrire/i.test(txt)) capturePreinscription(btn);
+    if (/gestionnaire|énumérateur/i.test(txt)) setTimeout(render, 150);
+  }, true);
+
+  // Actions RH
+  window.sinalyDeciderPre = async (id, decision, motif = '') => {
+    const pre = readLocal(KEYS.PRE);
+    const item = pre.find(x => x.id === id);
+    if (!item) return;
+    const hist = readLocal(KEYS.HIST);
+    const entry = { ...item, decision, motif, decidedAt: new Date().toISOString() };
+    hist.unshift(entry);
+    writeLocal(KEYS.HIST, hist);
+    writeLocal(KEYS.PRE, pre.filter(x => x.id !== id));
+    syncPush('historique_candidatures', { nom: item.nom, telephone: item.telephone, zone: item.zone, vehicule: item.vehicule, decision, motif });
+
+    if (decision === 'Accepté') {
+      const code = prompt(`Code d'accès Espace Candidat pour ${item.nom} :`) || ('CAND-' + Math.floor(1000 + Math.random() * 9000));
+      const cands = readLocal(KEYS.CANDS);
+      cands.unshift({
+        id: 'CAND-' + Date.now(), nom: item.nom, telephone: item.telephone,
+        zone: item.zone || 'Man', vehicule: item.vehicule || 'Moto',
+        codeHash: await sha256(code), docs: {}, residence: '', etape: 'Documents conduite'
+      });
+      writeLocal(KEYS.CANDS, cands);
+      alert(`Accepté. Espace Candidat créé — Code provisoire : ${code}`);
+    }
+    render();
+  };
+
+  window.sinalyCreerCandidat = async (e) => {
+    e.preventDefault();
+    const f = e.target;
+    const nomComplet = `${f.candNom.value.trim()} ${f.candPrenom.value.trim()}`.trim();
+    const cand = {
+      id: 'CAND-' + Date.now(),
+      nom: nomComplet,
+      telephone: f.candTel.value.trim(),
+      zone: 'Man',
+      vehicule: 'Moto',
+      codeHash: await sha256(f.candCode.value.trim()),
+      docs: {
+        permisRecto: await uploadDoc('candidats', 'recto', f.candRecto.files[0]),
+        permisVerso: await uploadDoc('candidats', 'verso', f.candVerso.files[0])
+      },
+      residence: '',
+      etape: 'En attente finalisation'
+    };
+    const cands = readLocal(KEYS.CANDS);
+    cands.unshift(cand);
+    writeLocal(KEYS.CANDS, cands);
+    alert('Espace Candidat créé.');
+    render();
+  };
+
+  window.sinalyFinaliserProfil = async (e) => {
+    e.preventDefault();
+    const f = e.target;
+    const cands = readLocal(KEYS.CANDS);
+    const cand = cands.find(c => c.id === f.candSelect.value);
+    if (!cand) return;
+
+    const driver = {
+      driverId: 'DRV-' + Date.now(),
+      nom: cand.nom,
+      telephone: cand.telephone,
+      codeHash: cand.codeHash,
+      residence: f.residence.value.trim(),
+      statutRh: 'Actif',
+      docs: {
+        permisRecto: (await uploadDoc('livreurs', 'recto', f.docRecto?.files?.[0])) || cand.docs.permisRecto || '',
+        permisVerso: (await uploadDoc('livreurs', 'verso', f.docVerso?.files?.[0])) || cand.docs.permisVerso || '',
+        extraitNaissance: await uploadDoc('livreurs', 'extrait', f.docExtrait.files[0]),
+        pieceIdentite: await uploadDoc('livreurs', 'cni', f.docCni.files[0]),
+        photoProfil: await uploadDoc('livreurs', 'photo', f.docPhoto.files[0])
+      }
+    };
+    const drivers = readLocal(KEYS.DRIVERS);
+    drivers.unshift(driver);
+    writeLocal(KEYS.DRIVERS, drivers);
+    writeLocal(KEYS.CANDS, cands.filter(c => c.id !== cand.id));
+    syncPush('profils_livreurs', { nom: driver.nom, telephone: driver.telephone, residence: driver.residence, statut_rh: driver.statutRh });
+    alert('Profil Livreur activé.');
+    render();
+  };
+
+  window.sinalyLoginDriver = async (e) => {
+    e.preventDefault();
+    const tel = e.target.loginTel.value.trim();
+    const hash = await sha256(e.target.loginCode.value.trim());
+    const found = readLocal(KEYS.DRIVERS).find(d => d.telephone === tel && d.codeHash === hash);
+    if (!found) return alert('Identifiants livreur invalides.');
+    sessionStorage.setItem(KEYS.SESSION, JSON.stringify({ driverId: found.driverId }));
+    render();
+  };
+
+  window.sinalyLogoutDriver = () => {
+    sessionStorage.removeItem(KEYS.SESSION);
+    render();
+  };
+
+  window.sinalyDemission = (e) => {
+    e.preventDefault();
+    const sess = JSON.parse(sessionStorage.getItem(KEYS.SESSION) || 'null');
+    if (!sess) return;
+    const chosen = new Date(e.target.dateEffet.value);
+    const minDate = new Date(Date.now() + 30 * 24 * 3600 * 1000);
+    if (isNaN(chosen) || chosen < minDate) return alert('Préavis minimum obligatoire : 1 mois (30 jours).');
+
+    const notifs = readLocal(KEYS.NOTIFS);
+    notifs.unshift({
+      id: 'NTF-' + Date.now(), type: 'DEMISSION', driverId: sess.driverId,
+      motif: e.target.motifDemission.value.trim(), dateEffet: chosen.toISOString().slice(0, 10), status: 'En attente'
+    });
+    writeLocal(KEYS.NOTIFS, notifs);
+    writeLocal(KEYS.DRIVERS, readLocal(KEYS.DRIVERS).map(d => d.driverId === sess.driverId ? { ...d, statutRh: 'Démission en attente' } : d));
+    render();
+  };
+
+  window.sinalyDeciderDemission = (notifId, decision) => {
+    const notifs = readLocal(KEYS.NOTIFS);
+    const n = notifs.find(x => x.id === notifId);
+    if (!n) return;
+    n.status = decision;
+    writeLocal(KEYS.NOTIFS, notifs);
+    writeLocal(KEYS.DRIVERS, readLocal(KEYS.DRIVERS).map(d => d.driverId === n.driverId ? { ...d, statutRh: decision === 'Accepté' ? 'Démissionné' : 'Actif' } : d));
+    render();
+  };
+
+  window.sinalyLicencier = (driverId, motif) => {
+    if (!motif || !motif.trim()) return alert('Motif obligatoire.');
+    const notifs = readLocal(KEYS.NOTIFS);
+    notifs.unshift({ id: 'NTF-' + Date.now(), type: 'LICENCIEMENT', driverId, motif: motif.trim(), status: 'En attente' });
+    writeLocal(KEYS.NOTIFS, notifs);
+    writeLocal(KEYS.DRIVERS, readLocal(KEYS.DRIVERS).map(d => d.driverId === driverId ? { ...d, statutRh: 'Licenciement à accepter' } : d));
+    render();
+  };
+
+  window.sinalyAccepterLicenciement = (notifId) => {
+    const notifs = readLocal(KEYS.NOTIFS);
+    const n = notifs.find(x => x.id === notifId);
+    if (!n) return;
+    n.status = 'Accepté';
+    n.acceptedAt = new Date().toISOString();
+    writeLocal(KEYS.NOTIFS, notifs);
+    writeLocal(KEYS.DRIVERS, readLocal(KEYS.DRIVERS).map(d => d.driverId === n.driverId ? { ...d, statutRh: 'Licencié' } : d));
+    render();
+  };
+
+  async function render() {
+    let box = document.getElementById('sinaly-rh-unified');
+    if (!box) {
+      box = document.createElement('section');
+      box.id = 'sinaly-rh-unified';
+      box.style.cssText = 'max-width:1060px;margin:24px auto;padding:20px;border-radius:16px;background:#0b1b3a;color:#fff;border:2px solid #f7c600;display:grid;gap:18px;';
+      document.body.appendChild(box);
+    }
+
+    const pre = readLocal(KEYS.PRE);
+    const hist = readLocal(KEYS.HIST);
+    const cands = readLocal(KEYS.CANDS);
+    const drivers = readLocal(KEYS.DRIVERS);
+    const notifs = readLocal(KEYS.NOTIFS);
+    const sess = JSON.parse(sessionStorage.getItem(KEYS.SESSION) || 'null');
+    const me = sess ? drivers.find(d => d.driverId === sess.driverId) : null;
+    const photoSrc = me ? await resolveDocSrc(me.docs.photoProfil) : '';
+
+    box.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <strong style="color:#f7c600;font-size:17px;">SINALY CHAP-CHAP — Gestion RH & Dossiers Livreurs</strong>
+        <span style="font-size:12px;color:#cbd5e1;">Mode : ${sbReady() ? 'Supabase + Cache local' : 'Local (Supabase à renseigner)'}</span>
+      </div>
+
+      <div>
+        <h3 style="color:#ff6a00;margin:0 0 8px;">1. Pré-inscriptions (${pre.length}) & Historique (${hist.length})</h3>
+        ${pre.map(p => `
+          <div style="background:#132954;padding:10px;border-radius:10px;margin-bottom:6px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+            <span><strong>${p.nom}</strong> — ${p.telephone} (${p.zone} / ${p.vehicule})</span>
+            <div style="display:flex;gap:6px;">
+              <button onclick="sinalyDeciderPre('${p.id}','Accepté')" style="background:#16a34a;color:#fff;border:none;padding:6px 10px;border-radius:6px;cursor:pointer;">Accepter</button>
+              <button onclick="sinalyDeciderPre('${p.id}','Rejeté',prompt('Motif du rejet :')||'')" style="background:#dc2626;color:#fff;border:none;padding:6px 10px;border-radius:6px;cursor:pointer;">Rejeter</button>
+            </div>
+          </div>
+        `).join('') || '<p style="color:#94a3b8;margin:0;">Aucune pré-inscription en attente.</p>'}
+        <details style="margin-top:8px;">
+          <summary style="cursor:pointer;color:#f7c600;">Archives acceptées / rejetées (${hist.length})</summary>
+          ${hist.map(h => `<div style="font-size:13px;padding:5px 0;border-bottom:1px solid #233e73;">${h.nom} — <strong>${h.decision}</strong> (${h.motif || 'sans motif'})</div>`).join('')}
+        </details>
+      </div>
+
+      <div>
+        <h3 style="color:#ff6a00;margin:0 0 8px;">2. Espace Candidat Livreur & Finalisation</h3>
+        <form onsubmit="sinalyCreerCandidat(event)" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-bottom:10px;">
+          <input name="candNom" placeholder="Nom" required style="padding:8px;border-radius:8px;color:#000;">
+          <input name="candPrenom" placeholder="Prénom" required style="padding:8px;border-radius:8px;color:#000;">
+          <input name="candTel" placeholder="Téléphone" required style="padding:8px;border-radius:8px;color:#000;">
+          <input name="candCode" type="password" placeholder="Code accès candidat" required style="padding:8px;border-radius:8px;color:#000;">
+          <label style="font-size:12px;">Permis recto <input type="file" name="candRecto" accept="image/*,.pdf"></label>
+          <label style="font-size:12px;">Permis verso <input type="file" name="candVerso" accept="image/*,.pdf"></label>
+          <button type="submit" style="background:#ff6a00;color:#fff;border:none;padding:8px;border-radius:8px;cursor:pointer;">Créer Espace Candidat</button>
+        </form>
+        <form onsubmit="sinalyFinaliserProfil(event)" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;">
+          <select name="candSelect" style="padding:8px;border-radius:8px;color:#000;">
+            ${cands.map(c => `<option value="${c.id}">${c.nom} (${c.telephone})</option>`).join('')}
+          </select>
+          <input name="residence" placeholder="Résidence (ex. Grand Gbapleu)" required style="padding:8px;border-radius:8px;color:#000;">
+          <label style="font-size:12px;">Extrait naissance <input type="file" name="docExtrait" accept="image/*,.pdf"></label>
+          <label style="font-size:12px;">Pièce identité <input type="file" name="docCni" accept="image/*,.pdf"></label>
+          <label style="font-size:12px;">Photo profil <input type="file" name="docPhoto" accept="image/*"></label>
+          <button type="submit" style="background:#2563eb;color:#fff;border:none;padding:8px;border-radius:8px;cursor:pointer;">Activer Profil Livreur</button>
+        </form>
+      </div>
+
+      <div>
+        <h3 style="color:#ff6a00;margin:0 0 8px;">3. Profil Livreur (Privé & Isolé)</h3>
+        ${!me ? `
+          <form onsubmit="sinalyLoginDriver(event)" style="display:flex;gap:8px;flex-wrap:wrap;">
+            <input name="loginTel" placeholder="Téléphone" required style="padding:8px;border-radius:8px;color:#000;">
+            <input name="loginCode" type="password" placeholder="Code d'accès" required style="padding:8px;border-radius:8px;color:#000;">
+            <button type="submit" style="background:#f7c600;color:#0b1b3a;font-weight:bold;border:none;padding:8px 14px;border-radius:8px;cursor:pointer;">Connexion Profil</button>
+          </form>
+        ` : `
+          <div style="background:#132954;padding:14px;border-radius:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong>${me.nom} — Statut : ${me.statutRh}</strong>
+              <button onclick="sinalyLogoutDriver()" style="background:#475569;color:#fff;border:none;padding:6px 10px;border-radius:6px;cursor:pointer;">Déconnexion</button>
+            </div>
+            <p style="font-size:13px;color:#cbd5e1;">Tél : ${me.telephone} • Résidence : ${me.residence || '-'}</p>
+            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:12px;">
+              ${photoSrc ? `<img src="${photoSrc}" alt="Photo" style="width:68px;height:68px;object-fit:cover;border-radius:8px;">` : ''}
+              <span>Extrait : ${me.docs.extraitNaissance ? 'OK' : 'Manquant'}</span>
+              <span>CNI : ${me.docs.pieceIdentite ? 'OK' : 'Manquant'}</span>
+              <span>Permis R/V : ${me.docs.permisRecto ? 'R' : '-'}/${me.docs.permisVerso ? 'V' : '-'}</span>
+            </div>
+            ${notifs.filter(n => n.driverId === me.driverId && n.type === 'LICENCIEMENT' && n.status === 'En attente').map(n => `
+              <div style="margin-top:10px;background:#7f1d1d;padding:12px;border-radius:10px;">
+                <strong>Notification de licenciement obligatoire</strong> — Motif : ${n.motif}<br>
+                <button onclick="sinalyAccepterLicenciement('${n.id}')" style="margin-top:8px;background:#fff;color:#7f1d1d;font-weight:bold;border:none;padding:6px 12px;border-radius:6px;cursor:pointer;">Accepter la notification de licenciement</button>
+              </div>
+            `).join('')}
+            <form onsubmit="sinalyDemission(event)" style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+              <input name="motifDemission" placeholder="Motif de démission" required style="padding:8px;border-radius:8px;color:#000;flex:1;">
+              <input type="date" name="dateEffet" required style="padding:8px;border-radius:8px;color:#000;">
+              <button type="submit" style="background:#ff6a00;color:#fff;border:none;padding:8px 12px;border-radius:8px;cursor:pointer;">Demander démission (préavis 1 mois)</button>
+            </form>
+          </div>
+        `}
+      </div>
+
+      <div>
+        <h3 style="color:#ff6a00;margin:0 0 8px;">4. Notifications RH & Licenciement Gestionnaire</h3>
+        ${notifs.filter(n => n.type === 'DEMISSION' && n.status === 'En attente').map(n => `
+          <div style="background:#132954;padding:10px;border-radius:8px;margin-bottom:6px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+            <span>Démission <strong>${n.driverId}</strong> (effet ${n.dateEffet}) — ${n.motif}</span>
+            <div style="display:flex;gap:6px;">
+              <button onclick="sinalyDeciderDemission('${n.id}','Accepté')" style="background:#16a34a;color:#fff;border:none;padding:4px 8px;border-radius:6px;cursor:pointer;">Accepter</button>
+              <button onclick="sinalyDeciderDemission('${n.id}','Rejeté')" style="background:#dc2626;color:#fff;border:none;padding:4px 8px;border-radius:6px;cursor:pointer;">Rejeter</button>
+            </div>
+          </div>
+        `).join('') || '<p style="color:#94a3b8;margin:0 0 8px;">Aucune demande de démission en attente.</p>'}
+        ${drivers.map(d => `
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #233e73;font-size:13px;">
+            <span>${d.nom} (${d.telephone}) — <strong>${d.statutRh}</strong></span>
+            <button onclick="sinalyLicencier('${d.driverId}', prompt('Motif du licenciement :'))" style="background:#991b1b;color:#fff;border:none;padding:4px 10px;border-radius:6px;cursor:pointer;">Licencier</button>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }
+
+  document.addEventListener('DOMContentLoaded', render);
+  window.addEventListener('storage', render);
+})();
+</script>
 </body>
 </html>
