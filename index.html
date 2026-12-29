@@ -120,6 +120,12 @@
                         <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
                         <span>Espace Livreurs & Gestion</span>
                     </a>
+                    <a href="#espace-candidat-livreur" onclick="event.preventDefault(); ouvrirEspaceRh('candidat');" class="hover:text-yellow-400 transition whitespace-nowrap">
+  Espace Candidat
+</a>
+                    <a href="#profil-livreur" onclick="event.preventDefault(); ouvrirEspaceRh('profil');" class="hover:text-yellow-400 transition whitespace-nowrap">
+  Profil Livreur
+</a>
                     <a href="#partenaires" class="hover:text-brand-orange transition-colors">Devenir Partenaire</a>
                     <a href="#telecharger" class="hover:text-brand-orange transition-colors">Télécharger</a>
                 </nav>
@@ -3180,6 +3186,39 @@ document.addEventListener('click', function (e) {
 
   document.addEventListener('DOMContentLoaded', afficherBoiteGestionnaire);
 })();
+</script>
+    <!-- Conteneur : Espace Candidat Livreur -->
+<section id="espace-candidat-livreur" class="hidden max-w-5xl mx-auto my-8 px-4">
+  <div class="rounded-2xl p-6 border-2 border-yellow-400 bg-slate-900 text-white">
+    <h2 class="text-xl font-bold text-yellow-400 mb-2">Espace Candidat Livreur</h2>
+    <p class="text-sm text-slate-300">Contenu en cours d'ajout (étape suivante).</p>
+  </div>
+</section>
+
+<!-- Conteneur : Profil Livreur (privé) -->
+<section id="profil-livreur" class="hidden max-w-5xl mx-auto my-8 px-4">
+  <div class="rounded-2xl p-6 border-2 border-orange-500 bg-slate-900 text-white">
+    <h2 class="text-xl font-bold text-orange-400 mb-2">Profil Livreur</h2>
+    <p class="text-sm text-slate-300">Contenu en cours d'ajout (étape suivante).</p>
+  </div>
+</section>
+
+<script>
+  function ouvrirEspaceRh(cible) {
+    const secCandidat = document.getElementById('espace-candidat-livreur');
+    const secProfil = document.getElementById('profil-livreur');
+    if (secCandidat) secCandidat.classList.add('hidden');
+    if (secProfil) secProfil.classList.add('hidden');
+
+    if (cible === 'candidat' && secCandidat) {
+      secCandidat.classList.remove('hidden');
+      secCandidat.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    if (cible === 'profil' && secProfil) {
+      secProfil.classList.remove('hidden');
+      secProfil.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
 </script>
 </body>
 </html>
